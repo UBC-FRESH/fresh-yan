@@ -154,6 +154,36 @@ def trade_off_grid(
 
 
 @app.command()
+def near_optimal(
+    out_dir: str = typer.Option(
+        "results/near-optimal", help="Output directory for records."),
+    tsas: str = typer.Option(
+        "tsa08 tsa16 tsa24 tsa40 tsa41",
+        help="Space-separated TSA identifiers (e.g. 'tsa24' or 'tsa08 tsa16 ...')."),
+    instances_root: str = typer.Option(
+        "/srv/shared-data/gep/jupyterhub02-projects/femic/external",
+        help="Directory containing the femic-tsa<code>-instance checkouts."),
+    thresholds: str = typer.Option(
+        "results/cross-tsa/cross_tsa_thresholds.csv",
+        help="Committed cross-TSA threshold record supplying df50 values."),
+    base_root: str = typer.Option(
+        "results", help="Results root containing base/no-harvest/grid records."),
+    workers: int = typer.Option(1, help="Parallel worker processes."),
+    threads_per_worker: int = typer.Option(
+        1, help="HiGHS threads per worker process."),
+) -> None:
+    """Run the epsilon-constrained near-optimal harvest experiment (WP A)."""
+    from .near_optimal import generate
+
+    tsa_list = tuple(t.strip() for t in tsas.split() if t.strip())
+    if not tsa_list:
+        raise typer.BadParameter("--tsas must contain at least one TSA identifier")
+    generate(out_dir=out_dir, tsas=tsa_list, instances_root=instances_root,
+             thresholds_path=thresholds, base_root=base_root, workers=workers,
+             threads_per_worker=threads_per_worker)
+
+
+@app.command()
 def version() -> None:
     """Print package and key dependency versions."""
     import libcbm
