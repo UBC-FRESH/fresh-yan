@@ -9,7 +9,9 @@ import pytest
 
 from fresh_yan.replay import event_rows, replay_tables
 
+THEMES = [f"theme{i}" for i in range(5)]
 EVENT_COLUMNS = [
+    *THEMES,
     "species", "using_age_class",
     "min_softwood_age", "max_softwood_age", "min_hardwood_age", "max_hardwood_age",
     "MinYearsSinceDist", "MaxYearsSinceDist", "LastDistTypeID",
