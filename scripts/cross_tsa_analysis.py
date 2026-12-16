@@ -1,10 +1,10 @@
-"""Cross-TSA characterization of the five-TSA harvest-flip grids (issue #3).
+"""Cross-TSA characterization of the five-TSA harvest-transition grids (issue #3).
 
 For each management unit: normalize the emission-minimizing harvest volume of every
 trade-off-grid scenario by the unit's base-scenario (max even-flow) volume, then
 extract, per half-life, the displacement-factor thresholds where the optimal harvest
-crosses 10/50/90% of that half-life's observed response range (flip location and
-steep-band width) plus the response at reference cells.
+crosses 10/50/90% of that half-life's observed response range (transition midpoint
+and steep-band width) plus the response at reference cells.
 
 Works on any ``<results-root>/<label>/{tradeoff_grid,base_scenario}`` pair.  The
 femic campaign labels are ``femic-tsa08`` ... ``femic-tsa41``; the legacy TSA 24
@@ -58,7 +58,7 @@ def _cross(dfs: np.ndarray, r: np.ndarray, level: float) -> float:
 
 
 def thresholds_for(grid: pd.DataFrame, base_total: float) -> pd.DataFrame:
-    """Per half-life flip location and steep band (fractions of the observed range)."""
+    """Per half-life transition midpoint and steep band (fractions of observed range)."""
     rows = []
     for hl, sub in grid.groupby("half_life"):
         sub = sub.sort_values("displacement_factor")
@@ -116,13 +116,15 @@ def main(labels: list[str], results_root: str, out_dir: str) -> None:
     fig, ax = plt.subplots(figsize=(7.5, 4.5))
     for label in labels:
         thr = thresholds[label]
-        ax.plot(thr["half_life"], thr["df50"], label=label, lw=1.6)
+        display = ("TSA " + label.split("femic-tsa", 1)[1]
+                   if label.startswith("femic-tsa") else label)
+        ax.plot(thr["half_life"], thr["df50"], label=display, lw=1.6)
         ax.fill_between(thr["half_life"], thr["df10"], thr["df90"], alpha=0.12)
     ax.set_xlabel("HWP half-life (yr)")
-    ax.set_ylabel("Displacement factor (flip location, df50)")
+    ax.set_ylabel("Transition midpoint df50 (tC/tC)")
     ax.set_ylim(0.0, 2.4)
     ax.legend(fontsize=8)
-    ax.set_title("Harvest-flip displacement threshold by half-life (band: df10-df90)")
+    ax.set_title("Displacement-factor transition thresholds by half-life (band: df10-df90)")
     fig.savefig(os.path.join(out_dir, "cross_tsa_thresholds.pdf"), bbox_inches="tight")
     print(f"Wrote cross-TSA tables and figure to {out_dir}")
 

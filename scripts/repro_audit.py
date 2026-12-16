@@ -734,8 +734,8 @@ def audit(out_dir: str = "results/audit") -> None:
         {
             "component": "fresh-yan",
             "installed_version": fy_version,
-            "pinned_version": "package 0.0.1 / release v0.1.3",
-            "matches_pin": False,
+            "pinned_version": "archived release v0.1.3 (historical package metadata 0.0.1)",
+            "matches_pin": bool(fy_version == "0.0.1"),
         }
     )
     env = pd.DataFrame(env_rows)

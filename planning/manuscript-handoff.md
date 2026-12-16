@@ -32,6 +32,8 @@ Status: **OK** (record exists) · **RUNNING** (record being generated) · **TODO
 | Near-optimal harvest summary (WP A; 30 parameter combinations × 4 tolerances) | `results/near-optimal/near_optimal_summary.csv` (+ `near_optimal_trajectories.csv`, `near_optimal_baseline_reproduction.csv`) | `fresh-yan near-optimal --workers 20 --out-dir results/near-optimal` | OK |
 | Near-optimal harvest figures (WP A) | `results/near-optimal/figures/near_optimal_intervals.pdf` (+ `near_optimal_pareto_extrema.pdf`, `near_optimal_tolerance_context.pdf`) | `scripts/near_optimal_figures.py` | OK |
 | Near-optimal interpretation note (WP A) | `planning/near-optimal-harvest-findings.md` | — | OK |
+| Pre-submission audit + manuscript PR #21 compile report (WP C/E) | `results/audit/claim_checks.csv` (+ audit tables); `planning/pre-submission-audit-report.md` | `scripts/repro_audit.py`; isolated pdflatex/bibtex of PR #21 | OK (proposed manuscript corrections documented for ChatGPT workflow) |
+| Release candidate v0.2.0-rc1 documentation (WP D) | `RELEASE_NOTES.md`; `planning/release-candidate-v0.2.0rc1.md` | — | prepared, unreleased/untagged |
 
 The removed legacy items (bi-objective trade-off curves; unmanaged/managed split figures;
 the max-harvest comparison) are superseded and no longer referenced by the manuscript.

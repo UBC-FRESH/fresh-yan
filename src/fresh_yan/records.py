@@ -1,8 +1,9 @@
 """Record provenance helpers.
 
 Every tracked record carries the provenance of the code and libraries that produced it:
-``fy_commit`` (git commit of this repository, ``+dirty`` when the working tree was
-modified), ``fy_version``, ``ws3_version``, and ``libcbm_version``.
+``fy_commit`` (git commit of this repository, ``+dirty`` when code or inputs under
+``src/``, ``scripts/``, ``curves/`` or ``data/`` were modified), ``fy_version``,
+``ws3_version``, and ``libcbm_version``.
 """
 
 from __future__ import annotations
@@ -25,7 +26,7 @@ def git_commit() -> str:
             capture_output=True, text=True, check=True, cwd=_REPO_ROOT,
         ).stdout.strip()
         dirty = subprocess.run(
-            ["git", "status", "--porcelain", "src/", "curves/", "data/"],
+            ["git", "status", "--porcelain", "src/", "scripts/", "curves/", "data/"],
             capture_output=True, text=True, check=True, cwd=_REPO_ROOT,
         ).stdout.strip()
         return commit + ("+dirty" if dirty else "")

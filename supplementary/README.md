@@ -1,8 +1,14 @@
 # Supplementary material
 
-Curated supplementary pages (case-study data, no-harvest validation, base scenario,
-trade-off grid, sensitivity, reproducibility), built from the tracked records under
-`results/` by a single tracked command (`scripts/build_supplement.py`, planned P5).
+No curated supplementary pages are currently built or referenced by the CJFR
+manuscript. The previously planned `scripts/build_supplement.py` (P5) was never
+implemented and the previous README describing it was stale.
 
-Every number in the supplement will trace to a tracked record and an analysis script,
-matching the manuscript's supplementary material structure.
+All source records and their regeneration commands live under `results/` and
+`results/experiments/REPRODUCIBILITY.md`; manuscript-to-record mappings are in
+`planning/manuscript-handoff.md`, and the pre-submission verification report is in
+`planning/pre-submission-audit-report.md`.
+
+If the journal or authors require supplementary files, generate them directly from
+tracked records with a tracked script rather than copying numbers by hand, and add
+the new file(s) and command(s) here.
