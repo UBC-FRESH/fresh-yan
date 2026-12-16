@@ -258,6 +258,10 @@ class HighsEpsilonLP:
     def solve_extremum(self, delta: float, f_star: float, extremum: str) -> HighsSolve:
         if extremum not in ("min", "max"):
             raise ValueError(f"extremum must be 'min' or 'max', got {extremum!r}")
+        # Reusing the previous basis after a large objective switch can put HiGHS
+        # into pathological degenerate pivoting (observed >15 min on TSA 24 hl=30
+        # df=0.5; fresh solve 1-6 s).  Keep the model/matrix but clear the basis.
+        self._h.clearSolver()
         rhs = float(f_star + delta)
         self._ensure_epsilon_row(rhs)
         costs = self._v if extremum == "min" else -self._v
