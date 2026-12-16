@@ -147,7 +147,7 @@ def test_replay_rotation_ledger_and_cohort_ages(replay_records) -> None:
     eco = rot[rot["pool"] == "ecosystem"].sort_values(["rotation_count", "period"])
     assert set(eco["rotation_count"]) == {0, 1, 2, 3}
     never = eco[eco["rotation_count"] == 0].sort_values("period")
-    assert never["period"].tolist() == list(range(1, 21))
+    assert never["period"].tolist() == list(range(0, 21))
     # Never-harvested area cannot increase in a fixed-area replay.
     assert never["area_ha"].diff().dropna().max() <= 1e-6
     by_period = eco.groupby("period")["area_ha"].sum()
