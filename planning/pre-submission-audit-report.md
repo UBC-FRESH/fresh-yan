@@ -16,7 +16,9 @@ PR #21 were not modified or merged).
 ## 1. Independent verification of the handoff/ChatGPT-identified claims
 
 All 22 machine-checked claims in `results/audit/claim_checks.csv` are
-**verified** against code/records:
+**verified** against code/records. Each status is derived from its computed
+value and an explicit acceptance criterion (not a literal); mismatch/unverifiable
+inputs are reported as `mismatch`, with regression tests in `tests/test_audit.py`:
 
 - **Accounting (code/TeX alignment):** `u=0.85`, 50/50 paper/solid split,
   paper half-life 2 yr, solid-only credit, `0.425` effective credit per tC
@@ -71,7 +73,7 @@ All 22 machine-checked claims in `results/audit/claim_checks.csv` are
   reproduction 7.2e-7 tCO2/1.2e-7 m3, exact width max 1.9e-8 of base; replay
   area ledger max diffs 1.4e-9 ha (total) and 5.8e-11 ha (harvest); corrected
   TSA 24 replay ecosystem mean abs 1.381%, final 79.56 MtCO2; materiality table
-  present. Artifact manifest SHA256 covers 30+ new record/figure artifacts.
+  present. Artifact manifest SHA256 covers 24 new record/figure artifacts.
 
 ### Audit issues/contradictions found (not silent hand-waves)
 
@@ -94,7 +96,7 @@ All 22 machine-checked claims in `results/audit/claim_checks.csv` are
    historical `fy_version=0.0.1`.
 3. **Provenance dirty scope:** `fresh_yan.records.git_commit()` checks dirty
    status only under `src/`, `curves/`, `data/`; tracked post-processing
-   scripts can be modified without marking a record dirty. All 95 tracked CSVs
+   scripts can be modified without marking a record dirty. All 109 tracked CSVs
    under `results/` carry the four provenance columns, but two legacy records
    are marked dirty (`results/base_scenario/base_scenario.csv`
    `b8580d9+dirty`, `results/cross-tsa/figures/five_tsa_attributes.csv`

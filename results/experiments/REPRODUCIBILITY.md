@@ -157,8 +157,9 @@ agreement to <=6e-8 tCO2 on ~1e9 tCO2):
   stands and 1,400,547.40 ha (recorded 1,400,549.45 ha; difference 2.05 ha);
   >50% and the proportional interpretation are rejected; zero borderline flips
   with the exact per-polygon mask rule.
-- Harvested-landscape replay (WP B, issue #27; corrected records provenance
-  `4631937`): `scripts/replay_validation.py` previously appended explicit
+- Harvested-landscape replay (WP B, issue #27; corrected replay records
+  provenance `4631937`; lineage-aware diagnostics records provenance `7fcef65`):
+  `scripts/replay_validation.py` previously appended explicit
   replay events on top of schedule-derived `sit_events` from `to_cbm_sit` after
   applying the base schedule, producing duplicate/offset events. Fixed via
   `fresh_yan.replay.replay_tables`; corrected TSA 24 base replay has exact
@@ -170,7 +171,7 @@ agreement to <=6e-8 tCO2 on ~1e9 tCO2):
   TSA 24 final biomass +0.016%), cycle-vs-first-rotation DOM/slash and
   harvest-age residual (reference 120 vs age 100: DOM 5.65% vs 8.33%), ≤0.48%
   registered-curve simplification, and rotation-accumulation (ecosystem mean
-  abs by rotation count 0/1/2/3 = 1.02/1.77/4.27/8.08%). Base-scenario
+  abs by lineage-aware rotation count 0/1/2/3 = 2.27/2.04/4.27/8.08%). Base-scenario
   ecosystem mean abs 1.18–2.71% across the five TSAs; final TSA 24 residual
   +79.56 MtCO2 is 61.8x the 0.1% near-optimal tolerance and 1.24x the 5%
   tolerance; materiality is recorded in `replay_materiality.csv` and discussed

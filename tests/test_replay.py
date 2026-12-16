@@ -7,7 +7,7 @@ from pathlib import Path
 import pandas as pd
 import pytest
 
-from fresh_yan.replay import event_rows, replay_tables
+from fresh_yan.replay import add_rotation_counts, event_rows, replay_tables
 
 THEMES = [f"theme{i}" for i in range(5)]
 EVENT_COLUMNS = [
@@ -71,6 +71,46 @@ def test_replay_tables_discards_schedule_derived_events() -> None:
     assert len(sit["sit_transitions"]) == 1
 
 
+def test_add_rotation_counts_inherits_split_parent_history() -> None:
+    rows = [
+        # t0: identifier 1 starts unharvested (area 100 ha)
+        (0, 1, 50, 50, "fire", 100.0),
+        # t1: partial harvest splits 60 ha (reset) + 40 ha remainder (id 2)
+        (1, 1, 1, 1, "cc", 60.0),
+        (1, 2, 51, 51, "fire", 40.0),
+        # t2: ageing without events
+        (2, 1, 2, 2, "cc", 60.0),
+        (2, 2, 52, 52, "fire", 40.0),
+        # t3: partial harvest of id 2 splits 10 ha + 30 ha remainder (id 3)
+        (3, 1, 3, 3, "cc", 60.0),
+        (3, 2, 1, 1, "cc", 10.0),
+        (3, 3, 53, 53, "fire", 30.0),
+        # t4: second partial harvest of id 1 splits 20 ha + 40 ha remainder (id 4)
+        (4, 1, 1, 1, "cc", 20.0),
+        (4, 2, 2, 2, "cc", 10.0),
+        (4, 3, 54, 54, "fire", 30.0),
+        (4, 4, 4, 4, "cc", 40.0),
+    ]
+    df = pd.DataFrame(
+        rows,
+        columns=["timestep", "identifier", "age", "time_since_last_disturbance",
+                 "last_disturbance_type", "area"],
+    )
+    df["theme0"] = "24"
+    out = add_rotation_counts(df).set_index(["timestep", "identifier"])
+    # Existing split parent increments; split remainder inherits pre-event count.
+    assert out.loc[(1, 1), "rotation_count"] == 1
+    assert out.loc[(1, 2), "rotation_count"] == 0
+    assert out.loc[(3, 2), "rotation_count"] == 1
+    assert out.loc[(3, 3), "rotation_count"] == 0
+    assert out.loc[(4, 1), "rotation_count"] == 2
+    assert out.loc[(4, 4), "rotation_count"] == 1
+    assert out.loc[(4, 4), "parent_identifier"] == 1
+    assert pd.isna(out.loc[(4, 1), "parent_identifier"])
+    assert bool(out.loc[(4, 1), "is_event"])
+    assert not bool(out.loc[(4, 4), "is_event"])
+
+
 @pytest.fixture(scope="module")
 def replay_records():
     base = Path("results/replay-diagnostics")
@@ -100,3 +140,21 @@ def test_replay_records_cover_all_scenarios(replay_records) -> None:
     for frame in (summary, mat):
         for col in ("fy_commit", "fy_version", "ws3_version", "libcbm_version"):
             assert col in frame.columns and frame[col].notna().all()
+
+
+def test_replay_rotation_ledger_and_cohort_ages(replay_records) -> None:
+    rot = pd.read_csv(replay_records / "tsa24_rotation_stock_errors.csv")
+    eco = rot[rot["pool"] == "ecosystem"].sort_values(["rotation_count", "period"])
+    assert set(eco["rotation_count"]) == {0, 1, 2, 3}
+    never = eco[eco["rotation_count"] == 0].sort_values("period")
+    assert never["period"].tolist() == list(range(0, 21))
+    # Never-harvested area cannot increase in a fixed-area replay.
+    assert never["area_ha"].diff().dropna().max() <= 1e-6
+    by_period = eco.groupby("period")["area_ha"].sum()
+    assert by_period.max() - by_period.min() < 1e-4
+
+    cohort = pd.read_csv(replay_records / "tsa24_cohort_stock_errors.csv")
+    p0 = cohort[cohort["period"] == 0]
+    assert len(p0) > 0 and p0["age"].nunique() > 1
+    keys = ["period", "dtk", "age", "pool"]
+    assert not cohort.duplicated(keys).any()

@@ -2,9 +2,9 @@
 
 Date: 2026-12-16. Code: `src/fresh_yan/replay.py`,
 `scripts/replay_diagnostics.py`, fixed `scripts/replay_validation.py`; tests
-`tests/test_replay.py`. Records: `results/replay-diagnostics/` and regenerated
-`results/femic-tsa24/replay/` (provenance `fy_commit=4631937`, ws3 1.1.0a5,
-libcbm 2.10.2).
+`tests/test_replay.py`. Records: `results/femic-tsa24/replay/` (provenance
+`fy_commit=4631937`) and `results/replay-diagnostics/` (provenance
+`fy_commit=7fcef65`), ws3 1.1.0a5, libcbm 2.10.2.
 
 ## Root cause fixed: duplicate/offset replay events
 
@@ -91,12 +91,15 @@ Interpretation:
     (+`79.56 MtCO2`).
   - Sign changes across periods (e.g. ecosystem early −0.18 to −0.72%, later
     positive): the residual is not a simple multiplicative scale.
-- **Rotation attribution** (`tsa24_rotation_stock_errors.csv`, number of detected
-  harvest events per libCBM identifier): ecosystem mean abs rel by rotation
-  count 0/1/2/3 = `1.02% / 1.77% / 4.27% / 8.08%`; final-period ecosystem diff
-  = `0 / −1.22 / +13.43 / +9.49 MtC` for rotations 0/1/2/3 — late-rotation
-  cohorts (harvested twice or three times) carry essentially all the positive
-  final bias.
+- **Rotation attribution** (`tsa24_rotation_stock_errors.csv`, harvest event count
+  carried through libCBM identifier split lineage: a split remainder inherits its
+  parent's pre-event count): ecosystem mean abs rel by rotation count 0/1/2/3 =
+  `2.27% / 2.04% / 4.27% / 8.08%`; final-period ecosystem diff =
+  `0 / −2.34 / +14.55 / +9.49 MtC` for rotations 0/1/2/3 — late-rotation cohorts
+  (harvested twice or three times) carry the positive final bias, and
+  never-harvested area is non-increasing over periods. The cohort diagnostic
+  coalesces ws3 `end_age` with libcbm `age` before filling unmatched area/stock
+  cells, retaining distinct cohort ages for CBM-only rows.
 - **Development-type attribution** (`tsa24_dtype_stock_errors.csv`): at period 20
   the net ecosystem error is concentrated in a few dominant dtypes; largest
   absolute contributors are `24 managed 2403000 sbs_sx 2423000` (+`8.57 MtC`,

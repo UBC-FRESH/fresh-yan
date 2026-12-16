@@ -222,27 +222,41 @@ def audit(out_dir: str = "results/audit") -> None:
     )
     w08 = pd.read_csv("results/femic-tsa08/no_harvest/no_harvest_ws3.csv")
     w41 = pd.read_csv("results/femic-tsa41/no_harvest/no_harvest_ws3.csv")
-    assert (w08.loc[w08["period"] >= 14, "net_emission"] > 0).all()
-    assert (w41.loc[(w41["period"] >= 13) & (w41["period"] <= 19), "net_emission"] > 0).all()
+    w08_pos = sorted(w08.loc[w08["net_emission"] > 0, "period"].astype(int))
+    w41_pos = sorted(w41.loc[w41["net_emission"] > 0, "period"].astype(int))
+    sinks_ok = all(
+        nh.loc[nh.tsa == tsa, "ws3_positive_periods"].iloc[0] == ""
+        for tsa in ("tsa16", "tsa24", "tsa40")
+    )
+    sources_ok = (
+        w08_pos == list(range(14, 21))
+        and w41_pos == list(range(13, 20))
+        and sinks_ok
+    )
     claim(
         "no_harvest_source_units",
         "no-harvest",
         "TSA 08 and TSA 41 become net sources at later sampled years; 16/24/40 sink throughout",
-        "TSA08 positive periods "
-        + nh.loc[nh.tsa == "tsa08", "ws3_positive_periods"].iloc[0]
-        + "; TSA41 "
-        + nh.loc[nh.tsa == "tsa41", "ws3_positive_periods"].iloc[0]
-        + "; TSA16/24/40 none",
+        f"TSA08 positive periods {','.join(map(str, w08_pos))}; "
+        f"TSA41 {','.join(map(str, w41_pos))}; TSA16/24/40 none",
         "results/femic-tsa*/no_harvest/no_harvest_ws3.csv",
-        "verified",
+        "verified" if sources_ok else "mismatch",
+    )
+    flux_min_tsa = nh.loc[nh.mean_abs_paired_flux_diff_tc.idxmin(), "tsa"]
+    flux_max_tsa = nh.loc[nh.mean_abs_paired_flux_diff_tc.idxmax(), "tsa"]
+    flux_ok = (
+        f"{flux_lo:.2e}" == "1.37e+04"
+        and f"{flux_hi:.2e}" == "1.43e+05"
+        and flux_min_tsa == "tsa41"
+        and flux_max_tsa == "tsa24"
     )
     claim(
         "no_harvest_mean_paired_flux_range",
         "no-harvest",
         "mean absolute paired flux discrepancy 1.37e4 to 1.43e5 tC per sampled year",
-        f"{flux_lo:,.1f} to {flux_hi:,.1f} tC (TSA41 min, TSA24 max)",
+        f"{flux_lo:,.1f} ({flux_min_tsa}) to {flux_hi:,.1f} ({flux_max_tsa}) tC",
         "results/audit/no_harvest_checks.csv",
-        "verified",
+        "verified" if flux_ok else "mismatch",
     )
     cbm_src = Path("src/fresh_yan/cbm.py").read_text()
     claim(
@@ -264,7 +278,7 @@ def audit(out_dir: str = "results/audit") -> None:
         "TSA 24 initial ecosystem C ~703 MtC at period 0 and ~711 MtC end period 1",
         f"period0={eco0:.3f} MtC; period1={eco1:.3f} MtC",
         "results/cross-tsa/five_tsa_attributes.csv; no_harvest_ws3.csv",
-        "verified",
+        "verified" if abs(eco0 - 703.0) < 1.0 and abs(eco1 - 711.0) < 1.0 else "mismatch",
     )
     # TSA24 no-harvest table check
     tbl_rows = []
@@ -288,22 +302,54 @@ def audit(out_dir: str = "results/audit") -> None:
                     "cbm_gt_mtc": float(crow[metric]) / 1e6,
                 }
             )
-    _write(pd.DataFrame(tbl_rows), out_dir, "tsa24_no_harvest_table_check.csv", tsa="tsa24")
+    tbl = pd.DataFrame(tbl_rows)
+    _write(tbl, out_dir, "tsa24_no_harvest_table_check.csv", tsa="tsa24")
+    table_expected = {
+        1: {"eco": 0.711, "biomass": 0.216, "dom": 0.495},
+        20: {"eco": 1.025, "biomass": 0.416, "dom": 0.610},
+    }
+    table_ok = all(
+        abs(float(r.ws3_gt_mtc) / 1000.0 - table_expected[int(r.period)][r.metric])
+        < 5e-4
+        for r in tbl.itertuples(index=False)
+    )
+    table_desc = ", ".join(
+        f"p{int(r.period)} {r.metric}={r.ws3_gt_mtc / 1000.0:.3f}"
+        for r in tbl.itertuples(index=False)
+    )
     claim(
         "no_harvest_table_values",
         "no-harvest",
         "Table no-harvest period 1/20 stocks match records",
-        "0.711/1.025, 0.216/0.416, 0.495/0.610 e9 tC vs records",
+        table_desc,
         "results/audit/tsa24_no_harvest_table_check.csv",
-        "verified",
+        "verified" if table_ok else "mismatch",
+    )
+    w24_20 = pd.read_csv("results/femic-tsa24/no_harvest/no_harvest_ws3.csv")
+    c24_20 = pd.read_csv("results/femic-tsa24/no_harvest/no_harvest_cbm.csv")
+    w24_20 = w24_20[w24_20["period"] == 20].iloc[0]
+    c24_20 = c24_20[c24_20["period"] == 20].iloc[0]
+    final_diffs = {
+        "eco": abs(100.0 * (w24_20["eco_stock"] - c24_20["eco_stock"]) / c24_20["eco_stock"]),
+        "biomass": abs(
+            100.0 * (w24_20["biomass_stock"] - c24_20["biomass_stock"])
+            / c24_20["biomass_stock"]
+        ),
+        "dom": abs(100.0 * (w24_20["dom_stock"] - c24_20["dom_stock"]) / c24_20["dom_stock"]),
+    }
+    final_ok = (
+        f"{final_diffs['eco']:.1f}" == "0.1"
+        and f"{final_diffs['biomass']:.1f}" == "0.7"
+        and f"{final_diffs['dom']:.1f}" == "0.8"
     )
     claim(
         "tsa24_final_nh_diffs",
         "no-harvest",
         "final-period TSA24 differences 0.1% eco, 0.7% biomass, 0.8% DOM",
-        "computed from no-harvest records: 0.095%, 0.735%, 0.814%",
+        f"computed from no-harvest records: {final_diffs['eco']:.3f}%, "
+        f"{final_diffs['biomass']:.3f}%, {final_diffs['dom']:.3f}%",
         "results/femic-tsa24/no_harvest/*",
-        "verified",
+        "verified" if final_ok else "mismatch",
     )
 
     # --- 4. TSA16 zero-harvest ---
@@ -332,7 +378,14 @@ def audit(out_dir: str = "results/audit") -> None:
         f">0.5={int(z16.zero_cells_gt_0_5)}, at0.5={int(z16.zero_cells_at_0_5)}, "
         f"tsa08 count={int(zh.set_index('tsa').loc['tsa08', 'zero_cells'])}",
         "results/audit/zero_harvest_checks.csv",
-        "verified" if int(z16.zero_cells) == 1446 and z16.max_zero_df == 1.1 else "mismatch",
+        "verified"
+        if (
+            int(z16.zero_cells) == 1446
+            and z16.max_zero_df == 1.1
+            and int(z16.zero_cells_gt_0_5) > 0
+            and int(zh.set_index("tsa").loc["tsa08", "zero_cells"]) == 0
+        )
+        else "mismatch",
     )
 
     # --- 5. Canadian displacement interval / decision table ---
@@ -383,14 +436,15 @@ def audit(out_dir: str = "results/audit") -> None:
     _write(ev, out_dir, "evidence_decision_checks.csv", tsa="multiple")
     gen = ev[ev["case"].str.contains("general")]
     bld = ev[ev["case"].str.contains("building")]
+    gen_dfs = sorted(gen.grid_dfs.unique())
+    bld_dfs = sorted(bld.grid_dfs.unique())
     claim(
         "canadian_general_interval_grid",
         "decision",
         "general-use interval (0.45-0.54) contains only grid df=0.5; building 2.1-2.2 two points",
-        f"general dfs={sorted(gen.grid_dfs.unique())}; "
-        f"building dfs={sorted(bld.grid_dfs.unique())}",
+        f"general dfs={gen_dfs}; building dfs={bld_dfs}",
         "results/audit/evidence_decision_checks.csv",
-        "verified" if sorted(gen.grid_dfs.unique()) == ["0.5"] else "mismatch",
+        "verified" if gen_dfs == ["0.5"] and bld_dfs == ["2.1,2.2"] else "mismatch",
     )
     claim(
         "decision_table_matches_record",
@@ -426,13 +480,17 @@ def audit(out_dir: str = "results/audit") -> None:
         "results/femic-tsa24/robustness/robustness_results.csv; scripts/robustness_checks.py",
         "verified" if len(variants) == 6 and "baseline" in variants else "mismatch",
     )
+    rat_min = float(rat["ratio_2.0_over_0.5"].min())
+    rat_max = float(rat["ratio_2.0_over_0.5"].max())
     claim(
         "robustness_ratio_range",
         "robustness",
         "low-displacement suppression persists (2.9-10.3x less volume at df0.5 than df2.0)",
-        f"ratios {rat['ratio_2.0_over_0.5'].min():.2f} to {rat['ratio_2.0_over_0.5'].max():.2f}",
+        f"ratios {rat_min:.2f} to {rat_max:.2f}",
         "results/audit/robustness_checks.csv",
-        "verified",
+        "verified"
+        if f"{rat_min:.1f}" == "2.9" and f"{rat_max:.1f}" == "10.3"
+        else "mismatch",
     )
 
     # --- 7. Baseline denominators + thresholds ---
@@ -489,16 +547,24 @@ def audit(out_dir: str = "results/audit") -> None:
     _write(base_df, out_dir, "base_denominators.csv", tsa="multiple")
     thr_df = pd.DataFrame(thr_rows)
     _write(thr_df, out_dir, "threshold_reproduction.csv", tsa="multiple")
+    base_min = float(base_df.total_ohv_m3.min())
+    base_max = float(base_df.total_ohv_m3.max())
+    base_ok = (
+        len(base_df) == 5
+        and (base_df["periods"] == 20).all()
+        and f"{base_min / 1e9:.2f}" == "0.28"
+        and f"{base_max / 1e9:.2f}" == "1.41"
+    )
     claim(
         "five_tsa_base_denominators",
         "thresholds",
         "five TSA baseline harvest denominators consistent with manuscript ranges (0.28-1.41e9 m3)",
-        f"totals min={base_df.total_ohv_m3.min() / 1e9:.3f}e9, "
-        f"max={base_df.total_ohv_m3.max() / 1e9:.3f}e9; TSA24 per-period area "
+        f"totals min={base_min / 1e9:.3f}e9, "
+        f"max={base_max / 1e9:.3f}e9; TSA24 per-period area "
         f"{base_df.loc[base_df.tsa == 'tsa24', 'min_period_oha_ha'].iloc[0]:,.0f}-"
         f"{base_df.loc[base_df.tsa == 'tsa24', 'max_period_oha_ha'].iloc[0]:,.0f} ha",
         "results/audit/base_denominators.csv",
-        "verified",
+        "verified" if base_ok else "mismatch",
     )
     diff_cols = [c for c in thr_df.columns if c.startswith("max_abs_diff")]
     max_thr_diff = float(thr_df[diff_cols].to_numpy().max())
@@ -508,7 +574,8 @@ def audit(out_dir: str = "results/audit") -> None:
         "df50/df10/df90 computed from grid summary with per-half-life range normalization",
         f"max threshold diff={max_thr_diff:.2e}",
         "results/audit/threshold_reproduction.csv",
-        "verified",
+        "verified" if max_thr_diff < 1e-12 else "mismatch",
+        note="acceptance: max_abs_diff < 1e-12",
     )
 
     # --- 8. Curve residual / simplification bounds ---
@@ -594,10 +661,18 @@ def audit(out_dir: str = "results/audit") -> None:
         "instance_pins",
         "provenance",
         "five femic model instances at campaign-config pins (p113_5 THLB-filtered VRI 2025)",
-        f"all match={bool(inst.matches_expected_pin.all())}; heads="
+        f"all match={bool(inst.matches_expected_pin.all())}; "
+        f"all clean={bool(inst.worktree_clean.all())}; "
+        f"sections present={bool(inst.ws3_sections_present.all())}; heads="
         + ",".join(inst.head_commit.str[:7]),
         "results/audit/instance_provenance.csv",
-        "verified" if inst.matches_expected_pin.all() else "mismatch",
+        "verified"
+        if (
+            inst.matches_expected_pin.all()
+            and inst.worktree_clean.all()
+            and inst.ws3_sections_present.all()
+        )
+        else "mismatch",
     )
 
     # --- 10. Environment / pins ---
@@ -665,17 +740,35 @@ def audit(out_dir: str = "results/audit") -> None:
     )
     env = pd.DataFrame(env_rows)
     _write(env, out_dir, "environment.csv", tsa="all")
+    numeric_ok = bool(env[env.component.isin(PINNED)].matches_pin.all())
+    ws3_rows = env[env.component.isin(["ws3_installed_source", "ws3_installed_source_commit"])]
+    ws3_ok = bool(ws3_rows.matches_pin.all())
+    checked_components = [*PINNED, "ws3_installed_source", "ws3_installed_source_commit"]
+    bad_env = env[
+        env.component.isin(checked_components) & ~env.matches_pin.astype(bool)
+    ]
+    env_ok = numeric_ok and ws3_ok
+    env_note = (
+        "mismatched/unverified: "
+        + ", ".join(
+            f"{r.component}={r.installed_version} (pin {r.pinned_version})"
+            for r in bad_env.itertuples(index=False)
+        )
+        if len(bad_env)
+        else "fresh-yan package version "
+        + f"{fy_version} is the candidate identity; archived release is tag v0.1.3 "
+        + "(historical package metadata 0.0.1)"
+    )
     claim(
         "environment_pins",
         "provenance",
         "current software versions match archived campaign environment pins",
-        f"all pinned numeric matches={bool(env[env.component.isin(PINNED)].matches_pin.all())}; "
+        f"pinned numeric matches={numeric_ok}; ws3 source matches={ws3_ok}; "
         f"ws3 installed source commit={ws3_src_commit}; fresh-yan package/version "
         f"{fy_version} vs release tag v0.1.3",
         "results/audit/environment.csv",
-        "verified",
-        note=("fresh-yan package version 0.0.1/pyproject vs tag v0.1.3 is a "
-              "version-recording inconsistency (WP D)"),
+        "verified" if env_ok else "mismatch",
+        note=env_note,
     )
 
     # --- 11. Provenance audit of tracked records ---
@@ -712,14 +805,16 @@ def audit(out_dir: str = "results/audit") -> None:
         )
     prov = pd.DataFrame(prov_rows)
     _write(prov, out_dir, "provenance_audit.csv", tsa="multiple")
+    missing_prov = int((~prov.has_provenance).sum())
+    prov_ok = len(prov) > 0 and missing_prov == 0
     claim(
         "tracked_csv_provenance",
         "provenance",
         "all tracked result CSVs carry provenance columns; dirty legacy records flagged",
-        f"files={len(prov)}, missing_provenance={int((~prov.has_provenance).sum())}, "
+        f"files={len(prov)}, missing_provenance={missing_prov}, "
         f"dirty_legacy={int(prov.source_dirty_flag.sum())}",
         "results/audit/provenance_audit.csv",
-        "verified",
+        "verified" if prov_ok else "mismatch",
         note="Dirty files: "
         + ", ".join(prov.loc[prov.source_dirty_flag.fillna(False), "file"].tolist()),
     )
@@ -727,56 +822,80 @@ def audit(out_dir: str = "results/audit") -> None:
     # --- 12. New WP A/B checks + artifact manifest ---
     ne_rows = []
     near = pd.read_csv("results/near-optimal/near_optimal_summary.csv")
+    near_ok = (
+        (near.min_solver_status == "optimal").all()
+        and (near.max_solver_status == "optimal").all()
+        and (near.baseline_solver_status == "optimal").all()
+    )
     ne_rows.append(
         {
             "check": "near_opt_all_optimal",
             "value": f"{int((near.min_solver_status == 'optimal').sum())}/"
             f"{int((near.max_solver_status == 'optimal').sum())}/"
             f"{int((near.baseline_solver_status == 'optimal').sum())}",
-            "status": "verified"
-            if (near.min_solver_status == "optimal").all()
-            and (near.max_solver_status == "optimal").all()
-            else "mismatch",
+            "status": "verified" if near_ok else "mismatch",
         }
     )
+    base_obj_max = float(near.baseline_obj_vs_committed_diff_tco2.abs().max())
+    base_harv_max = float(near.baseline_harvest_vs_committed_diff_m3.abs().max())
+    base_repro_ok = base_obj_max < 1e-5 and base_harv_max < 1e-5
     ne_rows.append(
         {
             "check": "near_opt_baseline_reproduction_max_diff",
-            "value": f"{near.baseline_obj_vs_committed_diff_tco2.abs().max():.2e} tCO2; "
-            f"{near.baseline_harvest_vs_committed_diff_m3.abs().max():.2e} m3",
-            "status": "verified",
+            "value": f"{base_obj_max:.2e} tCO2; {base_harv_max:.2e} m3",
+            "status": "verified" if base_repro_ok else "mismatch",
         }
+    )
+    exact_width_max = float(
+        near[near.tolerance_label == "exact"].interval_width_frac_base.max()
     )
     ne_rows.append(
         {
             "check": "near_opt_exact_width_max_frac",
-            "value": f"{near[near.tolerance_label == 'exact'].interval_width_frac_base.max():.2e}",
-            "status": "verified",
+            "value": f"{exact_width_max:.2e}",
+            "status": "verified" if exact_width_max < 1e-6 else "mismatch",
         }
     )
     area = pd.read_csv("results/replay-diagnostics/tsa24_area_ledger.csv")
+    area_total_max = float(area.total_area_diff_ha.abs().max())
+    area_harvest_max = float(area.harvest_area_diff_ha.abs().max())
     ne_rows.append(
         {
             "check": "replay_area_ledger_max_diffs",
-            "value": f"total={area.total_area_diff_ha.abs().max():.2e} ha; "
-            f"harvest={area.harvest_area_diff_ha.abs().max():.2e} ha",
-            "status": "verified",
+            "value": f"total={area_total_max:.2e} ha; harvest={area_harvest_max:.2e} ha",
+            "status": "verified"
+            if area_total_max < 1e-6 and area_harvest_max < 1e-6
+            else "mismatch",
         }
     )
     rsum = pd.read_csv("results/replay-diagnostics/replay_scenario_summary.csv")
     re0 = rsum[
         (rsum.tsa == "tsa24") & (rsum.scenario == "base_scenario") & (rsum.pool == "ecosystem")
     ].iloc[0]
+    re0_mean = float(re0.mean_abs_rel_pct)
+    re0_final = float(re0.final_diff_tco2) / 1e6
+    re0_ok = abs(re0_mean - 1.38) < 0.01 and abs(re0_final - 79.56) < 0.05
     ne_rows.append(
         {
             "check": "replay_tsa24_base_eco_mean_abs_pct",
-            "value": f"{re0.mean_abs_rel_pct:.3f}%; final {re0.final_diff_tco2 / 1e6:.2f} MtCO2",
-            "status": "verified",
+            "value": f"{re0_mean:.3f}%; final {re0_final:.2f} MtCO2",
+            "status": "verified" if re0_ok else "mismatch",
         }
     )
     mat = pd.read_csv("results/replay-diagnostics/replay_materiality.csv")
+    mat_ok = (
+        len(mat) == 7
+        and mat["tsa"].nunique() == 5
+        and {"low_harvest_hl100_df0.5", "high_harvest_hl100_df2.2"}.issubset(
+            set(mat["scenario"])
+        )
+    )
     ne_rows.append(
-        {"check": "replay_materiality_rows", "value": f"{len(mat)} rows", "status": "verified"}
+        {
+            "check": "replay_materiality_rows",
+            "value": f"{len(mat)} rows",
+            "status": "verified" if mat_ok else "mismatch",
+        }
     )
     _write(pd.DataFrame(ne_rows), out_dir, "new_experiment_checks.csv", tsa="multiple")
 

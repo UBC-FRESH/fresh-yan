@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import importlib.util
 from pathlib import Path
 
 import pandas as pd
@@ -76,9 +77,46 @@ def test_provenance_and_artifact_manifest(audit_dir):
     near = prov[prov["file"].str.startswith("results/near-optimal/")]
     replay = prov[prov["file"].str.startswith("results/replay-diagnostics/")]
     assert (near["source_fy_commit"] == "bfa77a6").all()
-    assert (replay["source_fy_commit"].str.contains("4631937")).all()
+    assert (replay["source_fy_commit"] == "7fcef65").all()
     manifest = pd.read_csv(audit_dir / "artifact_manifest.csv")
     assert len(manifest) > 20
     assert manifest["sha256"].str.len().eq(64).all()
     ne = pd.read_csv(audit_dir / "new_experiment_checks.csv")
     assert (ne["status"] == "verified").all()
+
+
+def test_audit_statuses_follow_measured_checks(tmp_path, monkeypatch):
+    repo = Path(__file__).resolve().parents[1]
+    script = repo / "scripts" / "repro_audit.py"
+    spec = importlib.util.spec_from_file_location("repro_audit_test", script)
+    module = importlib.util.module_from_spec(spec)
+    assert spec.loader is not None
+    spec.loader.exec_module(module)
+    monkeypatch.chdir(repo)
+
+    orig_thresholds = module.thresholds_for
+
+    def perturbed_thresholds(grid, base_total):
+        out = orig_thresholds(grid, base_total)
+        out["df50"] = out["df50"] + 0.5
+        return out
+
+    monkeypatch.setattr(module, "thresholds_for", perturbed_thresholds)
+    monkeypatch.setattr(module, "PINNED", {**module.PINNED, "numpy": "0.0.0"})
+    orig_read_csv = module.pd.read_csv
+    nh24_path = "results/femic-tsa24/no_harvest/no_harvest_ws3.csv"
+
+    def perturbed_read_csv(filepath, *args, **kwargs):
+        df = orig_read_csv(filepath, *args, **kwargs)
+        if str(filepath) == nh24_path and "eco_stock" in df.columns:
+            df = df.copy()
+            df["eco_stock"] = df["eco_stock"] * 1.02
+        return df
+
+    monkeypatch.setattr(module.pd, "read_csv", perturbed_read_csv)
+    module.audit(out_dir=str(tmp_path))
+    claims = orig_read_csv(tmp_path / "claim_checks.csv").set_index("claim_id")
+    assert claims.loc["threshold_interpolation_reproduction", "status"] == "mismatch"
+    assert claims.loc["environment_pins", "status"] == "mismatch"
+    assert claims.loc["no_harvest_table_values", "status"] == "mismatch"
+    assert claims.loc["tsa24_final_nh_diffs", "status"] == "mismatch"
