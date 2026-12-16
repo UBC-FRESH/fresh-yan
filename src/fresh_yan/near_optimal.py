@@ -70,6 +70,7 @@ PRIMAL_FEASIBILITY_TOLERANCE = 1e-7
 # activity ~1e-7-5e-7 tCO2).  1e-5 tCO2 is ~1e-14 of |f*|.
 EXACT_NUMERICAL_SLACK_TCO2 = 1e-5
 IMPROVEMENT_ZERO_REL = 1e-9
+SOLVE_TIME_LIMIT_S = 120.0
 
 
 def _round_grid(value: float, increment: float = GRID_INCREMENT) -> float:
@@ -144,12 +145,15 @@ class HighsSolve:
 
 
 class HighsEpsilonLP:
-    """Reusable HiGHS LP for one scenario's epsilon-constrained harvest range.
+    """HiGHS LP data for one scenario's epsilon-constrained harvest range.
 
-    The constraint matrix is built once.  A single epsilon row is appended on the
-    first extremum solve; its upper bound is updated for each tolerance.  Objective
-    costs are changed between baseline, min-V and max-V solves on the same solver
-    instance (HiGHS retains the basis where valid).
+    The constraint matrix and coefficient vectors are built once into a base
+    ``HighsLp``; each solve constructs a fresh HiGHS instance from that base model
+    (``passModel``), sets the objective vector, and (for extrema) appends the
+    single unscaled epsilon row.  A fresh solve avoids the pathological degenerate
+    pivoting observed when mutating/reusing a basis across objectives and avoids a
+    scaled-row formulation that stalled on some TSA instances.  The compiled ws3
+    prescription tree, constraint matrix and coefficient vectors are still reused.
     """
 
     def __init__(
@@ -184,12 +188,26 @@ class HighsEpsilonLP:
         self._threads = int(threads)
         self._primal_tol = float(primal_feasibility_tolerance)
         self._eps_row: int | None = None
-        self._eps_scale = float(np.max(np.abs(self._e))) if self._n else 1.0
-        if not np.isfinite(self._eps_scale) or self._eps_scale <= 0.0:
-            self._eps_scale = 1.0
-        self._current_costs: np.ndarray | None = None
+        self._eps_scale = 1.0
+        self._col_index = np.arange(self._n, dtype=np.int32)
 
         h = highspy.Highs()
+        h.setOptionValue("output_flag", False)
+        inf = highspy.kHighsInf
+        for j in range(self._n):
+            lb = self._var_lb[j] if np.isfinite(self._var_lb[j]) else -inf
+            ub = self._var_ub[j] if np.isfinite(self._var_ub[j]) else inf
+            h.addCol(float(self._e[j]), float(lb), float(ub), 0, [], [])
+        for i in range(len(self._row_lb)):
+            idx = np.asarray(row_indices[i], dtype=np.int32)
+            val = np.asarray(row_values[i], dtype=float)
+            lb = self._row_lb[i] if np.isfinite(self._row_lb[i]) else -inf
+            ub = self._row_ub[i] if np.isfinite(self._row_ub[i]) else inf
+            h.addRow(float(lb), float(ub), len(idx), idx, val)
+        self._base_lp = h.getLp()
+
+    def _new_highs(self, overrides: dict[str, Any] | None = None) -> Any:
+        h = self._highspy.Highs()
         h.resetGlobalScheduler(True)
         h.setOptionValue("output_flag", False)
         h.setOptionValue("solver", "simplex")
@@ -198,36 +216,33 @@ class HighsEpsilonLP:
         h.setOptionValue("simplex_max_concurrency", 8)
         h.setOptionValue("threads", self._threads)
         h.setOptionValue("primal_feasibility_tolerance", self._primal_tol)
-        self._h = h
+        h.setOptionValue("time_limit", SOLVE_TIME_LIMIT_S)
+        if overrides:
+            for key, value in overrides.items():
+                h.setOptionValue(key, value)
+        return h
 
-        inf = highspy.kHighsInf
-        costs = self._e.copy()
-        for j in range(self._n):
-            lb = self._var_lb[j] if np.isfinite(self._var_lb[j]) else -inf
-            ub = self._var_ub[j] if np.isfinite(self._var_ub[j]) else inf
-            h.addCol(float(costs[j]), float(lb), float(ub), 0, [], [])
-        for i in range(len(self._row_lb)):
-            idx = np.asarray(row_indices[i], dtype=np.int32)
-            val = np.asarray(row_values[i], dtype=float)
-            lb = self._row_lb[i] if np.isfinite(self._row_lb[i]) else -inf
-            ub = self._row_ub[i] if np.isfinite(self._row_ub[i]) else inf
-            h.addRow(float(lb), float(ub), len(idx), idx, val)
-        self._current_costs = costs
-
-    def _set_costs(self, costs: np.ndarray) -> None:
-        if self._current_costs is not None and np.array_equal(costs, self._current_costs):
-            return
-        idx = np.arange(self._n, dtype=np.int32)
-        self._h.changeColsCost(self._n, idx, np.asarray(costs, dtype=np.float64))
-        self._current_costs = np.asarray(costs, dtype=float).copy()
-
-    def _run(self) -> HighsSolve:
-        h = self._h
+    def _solve_once(
+        self,
+        costs: np.ndarray,
+        epsilon_rhs: float | None,
+        overrides: dict[str, Any] | None = None,
+    ) -> HighsSolve:
+        h = self._new_highs(overrides)
+        h.passModel(self._base_lp)
+        if not np.array_equal(costs, self._e):
+            h.changeColsCost(self._n, self._col_index,
+                             np.asarray(costs, dtype=np.float64))
+        if epsilon_rhs is not None:
+            self._eps_row = len(self._row_lb)
+            h.addRow(-self._highspy.kHighsInf, float(epsilon_rhs), self._n,
+                     self._col_index, np.asarray(self._e, dtype=np.float64))
+        else:
+            self._eps_row = None
         t0 = time.perf_counter()
         h.run()
         elapsed = time.perf_counter() - t0
         raw = h.getModelStatus()
-        # highspy enums are not hashable in all versions; use name matching.
         raw_name = str(raw)
         if raw_name.endswith("kOptimal"):
             status = "optimal"
@@ -249,35 +264,27 @@ class HighsEpsilonLP:
         return HighsSolve(status=status, raw_status=raw_name, x=x,
                           objective_min=obj, solve_time_s=elapsed, row_value=row_value)
 
-    def solve_baseline(self) -> HighsSolve:
-        self._set_costs(self._e)
-        return self._run()
+    def _solve_with_fallback(
+        self,
+        costs: np.ndarray,
+        epsilon_rhs: float | None,
+    ) -> HighsSolve:
+        result = self._solve_once(costs, epsilon_rhs)
+        if result.status != "optimal":
+            retry = self._solve_once(costs, epsilon_rhs,
+                                     {"presolve": "off", "simplex_strategy": 1})
+            if retry.status == "optimal":
+                return retry
+        return result
 
-    def _ensure_epsilon_row(self, rhs: float) -> None:
-        # Scale the row by max(|e|) for numerical conditioning (equivalent
-        # constraint; the recorded violation is converted back to tCO2).
-        h = self._h
-        scaled_rhs = float(rhs) / self._eps_scale
-        if self._eps_row is None:
-            idx = np.arange(self._n, dtype=np.int32)
-            self._eps_row = int(h.getNumRow())
-            h.addRow(-self._highspy.kHighsInf, scaled_rhs, self._n, idx,
-                     np.asarray(self._e / self._eps_scale, dtype=np.float64))
-        else:
-            h.changeRowBounds(self._eps_row, -self._highspy.kHighsInf, scaled_rhs)
+    def solve_baseline(self) -> HighsSolve:
+        return self._solve_with_fallback(self._e, None)
 
     def solve_extremum(self, delta: float, f_star: float, extremum: str) -> HighsSolve:
         if extremum not in ("min", "max"):
             raise ValueError(f"extremum must be 'min' or 'max', got {extremum!r}")
-        # Reusing the previous basis after a large objective switch can put HiGHS
-        # into pathological degenerate pivoting (observed >15 min on TSA 24 hl=30
-        # df=0.5; fresh solve 1-6 s).  Keep the model/matrix but clear the basis.
-        self._h.clearSolver()
-        rhs = float(f_star + delta)
-        self._ensure_epsilon_row(rhs)
         costs = self._v if extremum == "min" else -self._v
-        self._set_costs(costs)
-        return self._run()
+        return self._solve_with_fallback(costs, float(f_star + delta))
 
     def residual_metrics(
         self,
@@ -326,7 +333,6 @@ class HighsEpsilonLP:
             "max_var_bound_violation": float(np.max(var_viol)) if len(x) else 0.0,
             "epsilon_constraint_violation_tco2": eps_viol,
         }
-
 
 def epsilon_lp_from_problem(problem: Any, threads: int = 1) -> tuple[HighsEpsilonLP, list[str]]:
     """Build a :class:`HighsEpsilonLP` from a compiled ws3 Problem."""
@@ -692,30 +698,36 @@ def generate(
     summary_rows: list[dict[str, Any]] = []
     trajectory_rows: list[dict[str, Any]] = []
     reproduction_rows: list[dict[str, Any]] = []
+    os.makedirs(out_dir, exist_ok=True)
     t_start = time.time()
+
+    def collect(task: dict[str, Any], res: dict[str, Any], done: int) -> None:
+        summary_rows.extend(res["summary_rows"])
+        trajectory_rows.extend(res["trajectory_rows"])
+        reproduction_rows.append(res["reproduction_row"])
+        # Checkpoint after each completed scenario so an interrupted run does not
+        # lose completed work; partial files are removed once final records exist.
+        pd.DataFrame(summary_rows).to_csv(
+            os.path.join(out_dir, "near_optimal_summary.partial.csv"), index=False)
+        pd.DataFrame(trajectory_rows).to_csv(
+            os.path.join(out_dir, "near_optimal_trajectories.partial.csv"), index=False)
+        pd.DataFrame(reproduction_rows).to_csv(
+            os.path.join(out_dir, "near_optimal_baseline_reproduction.partial.csv"),
+            index=False)
+        print(f"  [{done}/{len(tasks)}] {task['tsa']} "
+              f"hl={task['half_life']} df={task['displacement_factor']} done "
+              f"({time.time() - t_start:.1f}s)", flush=True)
+
     if workers <= 1:
         for i, task in enumerate(tasks, start=1):
-            res = _run_one_combination(task)
-            summary_rows.extend(res["summary_rows"])
-            trajectory_rows.extend(res["trajectory_rows"])
-            reproduction_rows.append(res["reproduction_row"])
-            print(f"  [{i}/{len(tasks)}] {task['tsa']} hl={task['half_life']} "
-                  f"df={task['displacement_factor']} done "
-                  f"({time.time() - t_start:.1f}s)", flush=True)
+            collect(task, _run_one_combination(task), i)
     else:
         with ProcessPoolExecutor(max_workers=workers) as pool:
             futures = {pool.submit(_run_one_combination, task): task for task in tasks}
             for done, future in enumerate(as_completed(futures), start=1):
                 task = futures[future]
-                res = future.result()
-                summary_rows.extend(res["summary_rows"])
-                trajectory_rows.extend(res["trajectory_rows"])
-                reproduction_rows.append(res["reproduction_row"])
-                print(f"  [{done}/{len(tasks)}] {task['tsa']} "
-                      f"hl={task['half_life']} df={task['displacement_factor']} done "
-                      f"({time.time() - t_start:.1f}s)", flush=True)
+                collect(task, future.result(), done)
 
-    os.makedirs(out_dir, exist_ok=True)
     summary = pd.DataFrame(summary_rows).sort_values(
         ["tsa", "half_life", "displacement_factor", "tolerance_epsilon"]
     ).reset_index(drop=True)
@@ -731,6 +743,11 @@ def generate(
         os.path.join(out_dir, "near_optimal_trajectories.csv"), index=False)
     with_provenance(reproduction, solver="highs").to_csv(
         os.path.join(out_dir, "near_optimal_baseline_reproduction.csv"), index=False)
+    for stem in ("near_optimal_summary", "near_optimal_trajectories",
+                 "near_optimal_baseline_reproduction"):
+        partial = os.path.join(out_dir, f"{stem}.partial.csv")
+        if os.path.exists(partial):
+            os.remove(partial)
     print(f"Wrote near-optimal records to {out_dir} "
           f"({len(summary)} scenario-tolerance rows, "
           f"{len(trajectories)} trajectory rows)", flush=True)

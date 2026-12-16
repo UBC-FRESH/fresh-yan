@@ -110,19 +110,20 @@ New module `src/fresh_yan/near_optimal.py`:
    - emissions coefficient vector `e = -problem._z`;
    - cumulative utilized harvest-volume vector `v` from each path leaf's compiled
      per-period `cflw_hv` coefficients (sum over periods).
-3. Build one `highspy.Highs` model per scenario with that matrix. Add one epsilon row
-   once, update its upper bound across tolerances, and update objective cost vectors
-   between solves. The same solver instance/matrix is reused for all 9 solves of a
-   scenario (baseline + 4 tolerances × 2 extrema); HiGHS retains basis/warm-start
-   information where valid.
+3. Build one base `HighsLp` per scenario with that matrix. Each solve constructs a
+   fresh `highspy.Highs` instance from the base model (`passModel`), sets the
+   objective vector (emissions baseline, +V or -V extremum), and for extrema appends
+   the single unscaled epsilon row. The compiled ws3 tree/matrix/coefficient vectors
+   are reused; a fresh solver instance avoids pathological basis-reuse pivoting and
+   the scaled-row stalls observed on several TSA instances.
 4. Solve all scenarios in parallel across processes, one TSA model per worker task
    (existing project convention). Solver options mirror `ws3.opt` (`simplex`,
    `simplex_strategy=2`, explicit primal feasibility tolerance, `threads=1` per
-   process worker). The single epsilon row is scaled by `max(|e_i|)` for numerical
-   conditioning; the recorded tolerance violation is converted back to tCO2. The
-   HiGHS basis is cleared before each extremum solve while the model/matrix is
-   retained: basis reuse across large objective switches produced pathological
-   degenerate pivoting (observed >15 min on TSA 24 hl=30 df=0.5 vs 1-6 s fresh).
+   process worker) with a 120 s per-solve time limit and a presolve-off serial-simplex
+   retry if a solve returns a non-optimal status. The epsilon row is unscaled (in
+   tCO2 coefficient units); scaling it by `max(|e_i|)` was tested and rejected
+   because the tight exact tolerance fell below scaled feasibility precision and
+   stalled on several TSA instances.
 5. Recompute all reported quantities from the returned solution vector
    (`f = e·x`, `V = v·x`) and independently from the applied ws3 schedule
    (`track_system_emission_v2`, `track_system_stock_v2`, `compile_scenario`) for
