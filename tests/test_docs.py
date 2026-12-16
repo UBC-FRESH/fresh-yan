@@ -28,6 +28,15 @@ def test_release_and_package_versions_are_distinguished():
     assert "v0.1.2" in notes and "10.5281/zenodo.23358263" in notes
 
 
+def test_closeout_findings_corrections_present():
+    near = Path("planning/near-optimal-harvest-findings.md").read_text()
+    assert "0.47\u201310.4%" in near
+    assert "two of 240 extrema" in near
+    replay = Path("planning/managed-landscape-validation-findings.md").read_text()
+    assert "split lineage" in replay
+    assert "2.27% / 2.04% / 4.27% / 8.08%" in replay
+
+
 def test_supplementary_readme_is_accurate():
     supp = Path("supplementary/README.md").read_text()
     assert "No curated supplementary pages are currently built" in supp

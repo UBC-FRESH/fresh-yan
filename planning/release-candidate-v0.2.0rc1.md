@@ -27,23 +27,31 @@ untouched.
   reproduction 30 rows, figures), `planning/near-optimal-harvest*.md`.
   Verification: 270 LP solves all optimal; baseline matches committed grid to
   7.2e-7 tCO2/1.2e-7 m3; exact range <=1.9e-8 of base; 0.1/1/5% interval widths
-  median 5.1/17.1/36.6% of base; clean record provenance `bfa77a6`.
+  median 5.1/17.1/36.6% of base; clean record provenance `bfa77a6`. Findings note
+  corrected to 0.47–10.4% minimum/range at 0.1% tolerance and two of 240 extrema
+  using the documented no-matrix-scaling fallback.
 - **WP B — harvested-landscape replay fix/diagnostics (issue #27, PR #31)**:
   `src/fresh_yan/replay.py`, fixed `scripts/replay_validation.py`,
   `scripts/replay_diagnostics.py`, `tests/test_replay.py`,
-  regenerated `results/femic-tsa24/replay/`, `results/replay-diagnostics/` (staged
-  single-stand/multi-dtype, full TSA 24 decomposition, 4 additional TSA base
-  replays, low/high harvest intensities, materiality), findings note.
+  regenerated `results/femic-tsa24/replay/` and `results/replay-diagnostics/`
+  (staged single-stand/multi-dtype, full TSA 24 decomposition, 4 additional TSA
+  base replays, low/high harvest intensities, lineage-aware rotation/dtype/cohort
+  decomposition, materiality), findings note.
   Verification: area/event ledger exact to 1.4e-9 ha; corrected TSA 24 base mean
-  abs ecosystem/biomass/DOM 1.38%/2.20%/1.63%; remaining residual characterized
-  and disclosed as material relative to tight near-optimal tolerances; clean record
-  provenance `4631937`.
+  abs ecosystem/biomass/DOM 1.38%/2.20%/1.63%; rotation history carried through
+  libCBM split lineage (never-harvested area non-increasing; ecosystem mean abs
+  rel 2.27/2.04/4.27/8.08% for rotations 0/1/2/3) and cohort ages preserved before
+  area/stock zero-fill; remaining residual characterized and disclosed as material
+  relative to tight near-optimal tolerances; clean record provenance `4631937`
+  (corrected replay) and `7fcef65` (lineage-aware diagnostics).
 - **WP C — reproducibility/numerical audit (issue #28, PR #32)**:
   `scripts/repro_audit.py`, `tests/test_audit.py`, `results/audit/` (22/22 claims
-  verified), `planning/pre-submission-audit-report.md` including isolated compile
-  of manuscript PR #21 at `b36f21b` and proposed corrections (critical stale
-  `hs_mh.pdf`, figure labels/units, overfull boxes, CJFR formatting/blinding gaps,
-  p-value caveat, version/provenance notes). Clean audit code provenance `ed28831`.
+  verified, statuses derived from measured values/acceptance criteria with
+  failure-mode test), `planning/pre-submission-audit-report.md` including isolated
+  compile of manuscript PR #21 at `b36f21b` and proposed corrections (critical
+  stale `hs_mh.pdf`, figure labels/units, overfull boxes, CJFR formatting/blinding
+  gaps, p-value caveat, version/provenance notes). Clean audit code/records
+  provenance `8979128` (`fy_version=0.2.0rc1`).
 - **WP D — repository cleanup/release preparation (issue #29)**:
   README author order (Paradis, Coupland, Ghasemi, Ghotb, Yan), release/package/
   commit/dependency distinction, accurate supplementary/docs/ROADMAP/RELEASE_NOTES,

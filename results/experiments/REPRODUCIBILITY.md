@@ -186,13 +186,15 @@ agreement to <=6e-8 tCO2 on ~1e9 tCO2):
   10.4%/30.7%/65.0%); exact width <=1.9e-8 of base. See
   `planning/near-optimal-harvest-findings.md`.
 
-- Pre-submission audit (WP C, issue #28; records provenance `ed28831`): 22/22
-  handoff claims verified in `results/audit/claim_checks.csv`; environment pins
-  match (`ws3` 1.1.0a5 from installed source commit `a267f02`, libcbm 2.10.2,
-  HiGHS 1.15.1, numpy/pandas/scipy/matplotlib/geopandas/rasterio/fiona pins);
-  five femic instance HEADs match campaign pins `9032dc9/1d7f5f8/8b29bb9/7de7927/
-  efa2c0d`; all 95 tracked result CSVs carry provenance columns (two legacy
-  files flagged dirty: `results/base_scenario/base_scenario.csv`,
+- Pre-submission audit (WP C, issue #28; records provenance `8979128`,
+  `fy_version=0.2.0rc1`): 22/22 handoff claims verified in
+  `results/audit/claim_checks.csv`, with each status derived from its measured
+  value and explicit acceptance criterion; environment pins match (`ws3`
+  1.1.0a5 from installed source commit `a267f02`, libcbm 2.10.2, HiGHS 1.15.1,
+  numpy/pandas/scipy/matplotlib/geopandas/rasterio/fiona pins); five femic
+  instance HEADs match campaign pins `9032dc9/1d7f5f8/8b29bb9/7de7927/efa2c0d`;
+  all 109 tracked result CSVs carry provenance columns (two legacy files flagged
+  dirty: `results/base_scenario/base_scenario.csv`,
   `results/cross-tsa/figures/five_tsa_attributes.csv`); thresholds reproduce to
   4.4e-16; base totals 0.281-1.410e9 m3. Full report including WP E compile audit
   of manuscript PR #21 at `b36f21b` is `planning/pre-submission-audit-report.md`.
@@ -233,8 +235,9 @@ These identifiers are distinct and recorded separately:
 - **Record-generating git commit:** every record CSV has `fy_commit` (short HEAD
   at generation; `+dirty` when `src/`, `scripts/`, `curves/` or `data/` were
   modified). Authoritative code identity for any record is `fy_commit`, not
-  `fy_version`. New records: near-optimal `bfa77a6`; corrected replay/diagnostics
-  `4631937`; audit code `ed28831` (audit records committed separately).
+  `fy_version`. New records: near-optimal `bfa77a6`; corrected replay
+  `4631937`; lineage-aware replay diagnostics `7fcef65`; audit code/records
+  `8979128`.
 - **Dependency versions:** each record carries `ws3_version` and
   `libcbm_version` (all records `1.1.0a5` / `2.10.2`); where applicable `solver`
   (`highs`) and `highs_version` (`1.15.1` in near-optimal records) are included.
