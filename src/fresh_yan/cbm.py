@@ -217,7 +217,7 @@ def compare_ws3_libcbm(
         axs[3].plot(df_cbm['period'], df_cbm['net_emission'], label='libcbm Net Ecosystem Emission')
         axs[3].plot(df_ws3['period'], df_ws3['net_emission'], label='ws3 Net Ecosystem Emission')
         axs[3].set_xlabel('Period')
-        axs[3].set_ylabel('Emission (tC)')
+        axs[3].set_ylabel('Annual net flux (tC yr$^{-1}$)')
         axs[3].set_xticks(ticks)
         axs[3].legend(loc='lower right')
 
@@ -230,7 +230,7 @@ def compare_ws3_libcbm(
         plt.plot(df_ws3['period'], df_ws3['net_emission'],
                  label='ws3 Net Ecosystem Emission')
         plt.xlabel('Period')
-        plt.ylabel('Emission (tC)')
+        plt.ylabel('Annual net flux (tC yr$^{-1}$)')
         plt.xticks(np.arange(df_cbm['period'].min() - 1,
                              df_cbm['period'].max() + 1, 2))
         plt.legend()

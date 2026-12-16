@@ -5,8 +5,8 @@ the 3D surface of emission-minimizing utilized harvest volume over the
 (half-life, displacement factor) plane plus the three orthographic views, matching the
 legacy figure style.
 
-Figure 2 (``tsa_overlay.pdf``): the per-unit flip thresholds (df50 vs half-life, from
-``results/cross-tsa/cross_tsa_thresholds.csv``) against the literature ranges
+Figure 2 (``tsa_overlay.pdf``): the per-unit transition midpoints (df50 vs half-life,
+from ``results/cross-tsa/cross_tsa_thresholds.csv``) against the literature ranges
 documented in the manuscript repository's ``planning/literature_overlay.md``:
 displacement-factor bands (Leskinen et al. 2018: mean 1.2, 95% -0.7 to 5.1;
 Sathre & O'Connor 2010 middle estimates 0.4 to 6.0; Canadian LCA weighted 0.45 to 2.2)
@@ -97,7 +97,7 @@ def main(out_dir: str) -> None:
     ax.axhspan(0.4, 6.0, color="0.75", alpha=0.4, zorder=0,
                label="DF middle estimates (Sathre & O'Connor 2010)")
     ax.axhspan(0.45, 2.2, color="0.6", alpha=0.35, zorder=0,
-               label="Canadian LCA DFs (Smyth et al. 2014/2017)")
+               label="Canadian LCA DFs (Smyth et al. 2017/2020)")
     for hl, txt in [(2, "paper"), (25, "panels"), (35, "sawnwood")]:
         ax.axvline(hl, color="black", ls=":", lw=0.9, zorder=1)
         ax.annotate(f"IPCC {txt}\n{hl} yr", (hl, 2.52), ha="center", va="bottom",
@@ -108,7 +108,7 @@ def main(out_dir: str) -> None:
     ax.set_xlim(1, 200)
     ax.set_ylim(0, 2.4)
     ax.set_xlabel("Solid-wood half-life (yr)")
-    ax.set_ylabel("Flip mid-threshold df50 (tC/tC)")
+    ax.set_ylabel("Transition midpoint df50 (tC/tC)")
     h, labels = ax.get_legend_handles_labels()
     ax.legend(h, labels, fontsize=7, loc="upper right", ncol=2, framealpha=0.9)
     fig.savefig(os.path.join(out_dir, "tsa_overlay.pdf"), bbox_inches="tight")
