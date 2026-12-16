@@ -6,7 +6,8 @@ This file is the working contract for AI coding agents in this repository.
 
 `fresh-yan` hosts the open, reproducible code, data, and results behind the CJFR
 manuscript on harvested wood product (HWP) half-life and displacement uncertainty in
-forest sector carbon trade-offs (TSA 24, British Columbia). It is built on
+forest sector carbon trade-offs across five interior British Columbia timber supply
+areas (TSA 08, 16, 24, 40, 41). It is built on
 [`ws3`](https://github.com/UBC-FRESH/ws3) and
 [`libcbm_py`](https://github.com/cat-cfs/libcbm_py).
 
@@ -52,7 +53,9 @@ PR descriptions.
   `supplementary/` (built by `scripts/build_supplement.py`).
 - **Provenance is mandatory.** Every record carries `fy_commit`, `fy_version`, and
   `ws3_version` (plus `libcbm_version` where relevant); `tests/test_records.py` checks
-  this.
+  this. `fy_commit` is marked `+dirty` when code/scripts/inputs under `src/`,
+  `scripts/`, `curves/` or `data/` are modified; release version (tag/DOI), package
+  version and record commit are distinct (see README/REPRODUCIBILITY).
 - **Verify before claiming.** Every number that reaches the manuscript or the
   supplementary must trace to a tracked record and an analysis script. Keep
   `planning/manuscript-handoff.md` up to date. See **Evidence standard — no

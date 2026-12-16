@@ -1,3 +1,54 @@
+# 2026-12-16 — Repository cleanup + release candidate v0.2.0-rc1 (handoff WP D, issue #29)
+
+- Synchronized `README.md` author order to the manuscript (Paradis, Coupland,
+  Ghasemi, Ghotb, Yan), updated status/what-it-does (near-optimal, replay
+  diagnostics, audit; transition terminology), and documented archived release
+  v0.1.3 (tag `618b47a`, Zenodo DOI 10.5281/zenodo.23518081) vs unreleased
+  candidate `v0.2.0-rc1` (not tagged/archived; no candidate DOI).
+- Clarified release version vs package version vs record `fy_commit` vs
+  dependency versions in README, RELEASE_NOTES, REPRODUCIBILITY and
+  `planning/release-candidate-v0.2.0rc1.md`; bumped package version to
+  `0.2.0rc1` while archived releases/record histories retain `0.0.1`; added
+  archived-release table with earlier tags/DOIs; fixed stale RELEASE_NOTES
+  ("no releases yet"), ROADMAP (P5/P6), docs README and supplementary README
+  (no curated supplementary pages currently built/referenced; planned build
+  script was never implemented); renamed stale reference to TSA 24 only in
+  AGENTS project purpose.
+- Extended `records.py` dirty-status check to include `scripts/` (code scope
+  `src/`, `scripts/`, `curves/`, `data/`), addressing audit finding that tracked
+  post-processing script edits were previously invisible to `fy_commit`.
+- Added `tests/test_docs.py`; did not modify archived v0.1.3 release, manuscript
+  main, Overleaf, PR #21, or existing scientific records.
+
+# 2026-12-16 — Pre-submission reproducibility/numerical audit + WP E compile report (handoff WP C, issue #28)
+
+- Added `scripts/repro_audit.py`, `tests/test_audit.py`, `planning/reproducibility-audit-plan.md`,
+  `planning/pre-submission-audit-report.md`, and `results/audit/` (14 CSVs,
+  clean provenance `ed28831`): all 22 handoff-verified claims pass (accounting
+  equations/constants, first-period even-flow anchor, no-harvest signs/flux
+  range/period-0-1 carbon, TSA16 1,446 zero-harvest including max df 1.1,
+  Canadian interval grid points and decision extrema, six robustness configs,
+  base denominators, threshold reproduction to 4.4e-16, curve reset bounds
+  -0.223%..+2.299% and simplification epsilon 0.01, five instance pins, exact
+  environment pins, tracked-CSV provenance scan, near-opt/replay invariants,
+  artifact SHA256 manifest).
+- Compiled manuscript PR #21 branch `paper/submission-readiness-2026-12-15`
+  (`b36f21b`) in isolated `/tmp/opencode/manuscript-pr21` (no repo edits): 34 pp,
+  BibTeX clean, final pass no undefined citations/references/labels; abstract 184
+  words, body ~5,618 detex words, 41 compiled refs, 10 figures/3 tables; Crossref
+  metadata verified for 10 new/corrected DOIs. Reported proposed corrections:
+  critical stale legacy `hs_mh.pdf` figure; stale `tsa_overlay` legend
+  (Smyth 2014/2017 vs 2017/2020) and axis unit/term; threshold figure
+  flip/legacy labels; no-harvest emissions y-axis units; map source/projection;
+  overfull hboxes (36.8/29.8/3.4/0.9 pt) and `!h` float warnings; n=5 asymptotic
+  p-value caveat (exact permutation p 0.017/0.133 vs 1.4e-24/0.104); CJFR
+  format/blinding/versioning gaps; archive v0.1.3 predates WP A/B records.
+- Flagged audit issues: package version 0.0.1 vs tags v0.1.0-v0.1.3; dirty
+  legacy records (`results/base_scenario/base_scenario.csv`,
+  `results/cross-tsa/figures/five_tsa_attributes.csv`); records.py dirty scope
+  omitted `scripts/` (fixed in WP D); local pre-existing uncommitted provenance-only
+  edits/untracked replay debug files left untouched.
+
 # 2026-12-16 — Harvested-landscape replay fix + staged validation diagnostics (handoff WP B, issue #27)
 
 - Fixed `scripts/replay_validation.py`: `to_cbm_sit` called after base-schedule

@@ -87,6 +87,11 @@ All 22 machine-checked claims in `results/audit/claim_checks.csv` are
    `v0.1.3` (Zenodo DOI 10.5281/zenodo.23518081). The archived release
    version is not recorded in records; only git commit + package 0.0.1 are.
    Must distinguish in documentation (WP D) without overwriting v0.1.3.
+   **Resolved in the WP D candidate:** package version bumped to `0.2.0rc1`
+   (release candidate `v0.2.0-rc1`, unreleased); README/RELEASE_NOTES/
+   REPRODUCIBILITY now distinguish archived release tag+DOI, package version,
+   record `fy_commit` and dependency versions; archived records retain their
+   historical `fy_version=0.0.1`.
 3. **Provenance dirty scope:** `fresh_yan.records.git_commit()` checks dirty
    status only under `src/`, `curves/`, `data/`; tracked post-processing
    scripts can be modified without marking a record dirty. All 95 tracked CSVs
