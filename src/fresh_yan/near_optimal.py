@@ -64,6 +64,11 @@ DEFAULT_INSTANCES_ROOT = "/srv/shared-data/gep/jupyterhub02-projects/femic/exter
 DEFAULT_THRESHOLDS = "results/cross-tsa/cross_tsa_thresholds.csv"
 DEFAULT_BASE_ROOT = "results"
 PRIMAL_FEASIBILITY_TOLERANCE = 1e-7
+# Absolute feasibility slack for the exact-optimum tolerance: HiGHS row tolerance
+# (1e-7) plus roundoff in evaluating the 73k-term objective row leaves an exact
+# row at f* numerically infeasible in a few scenarios (observed f* vs solver row
+# activity ~1e-7-5e-7 tCO2).  1e-5 tCO2 is ~1e-14 of |f*|.
+EXACT_NUMERICAL_SLACK_TCO2 = 1e-5
 IMPROVEMENT_ZERO_REL = 1e-9
 
 
@@ -502,7 +507,9 @@ def _run_one_combination(args: dict[str, Any]) -> dict[str, Any]:
                 v_star - float(match["total_harvested_volume_m3"].iloc[0]))
 
     for tol_label, eps in TOLERANCES:
-        delta = float(eps * abs(f_star)) if eps > 0 else 0.0
+        delta = (float(eps * abs(f_star)) if eps > 0
+                 else float(EXACT_NUMERICAL_SLACK_TCO2))
+        numerical_slack = (EXACT_NUMERICAL_SLACK_TCO2 if eps == 0 else 0.0)
         row = {
             "tsa": tsa,
             "threshold_label": thresholds.get("threshold_label", f"femic-{tsa}"),
@@ -513,9 +520,11 @@ def _run_one_combination(args: dict[str, Any]) -> dict[str, Any]:
             "df_intermediate_rounded": thresholds.get("df_intermediate_rounded", np.nan),
             "tolerance_label": tol_label,
             "tolerance_epsilon": eps,
-            "tolerance_definition": ("exact (delta=0; HiGHS primal feasibility "
-                                     "tolerance)") if eps == 0 else
-                                    "delta = epsilon * abs(f*)",
+            "tolerance_definition": (
+                "exact optimum: delta = 1e-5 tCO2 numerical feasibility slack "
+                "(HiGHS primal feasibility tolerance 1e-7)") if eps == 0 else
+                "delta = epsilon * abs(f*)",
+            "numerical_feasibility_slack_tco2": numerical_slack,
             "baseline_objective_tco2": f_star,
             "baseline_harvest_volume_m3": v_star,
             "baseline_harvest_frac_base": (v_star / base_total

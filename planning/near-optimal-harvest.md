@@ -51,16 +51,19 @@ Four tolerance definitions per parameter combination:
 
 | label | definition | absolute delta (tCO2) |
 |---|---|---|
-| `exact` | exact optimum subject to documented numerical feasibility tolerance | `0` (see numerical note) |
+| `exact` | exact optimum subject to documented numerical feasibility tolerance | `1e-5` tCO2 numerical feasibility slack (see numerical note) |
 | `rel_0.1pct` | `0.001 * abs(f*)` | recorded per row |
 | `rel_1pct` | `0.01 * abs(f*)` | recorded per row |
 | `rel_5pct` | `0.05 * abs(f*)` | recorded per row |
 
-Numerical feasibility note for `exact`: the epsilon row RHS is `f*` exactly. HiGHS
-primal feasibility tolerance (default `1e-7` row-activity units, set explicitly and
-recorded) defines the documented feasibility band. If an exact row returns a
-numerically non-optimal status, that status is recorded and not reported as optimal;
-the solver reports the observed feasibility residual in every row.
+Numerical feasibility note for `exact`: the epsilon row RHS is `f* + 1e-5` tCO2.
+HiGHS primal feasibility tolerance is set explicitly to `1e-7` row-activity units and
+recorded. A literal `f*` row was found to be numerically infeasible in 5 of 30
+scenarios because the 73k-term row activity and the dot-product `f*` disagree by
+~1e-7-5e-7 tCO2; `1e-5` tCO2 is ~1e-14 of `|f*|` and resolves that roundoff while
+remaining far below the 0.1% tolerance (~1e5-1e6 tCO2). The exact absolute tolerance
+and the observed feasibility residuals are recorded in every row; non-optimal solves
+are never reported as optimal.
 
 Because `f*` is negative and large in magnitude (background ecosystem sequestration
 and substitution dominate), percentage tolerances on `abs(f*)` are **not** percentages
