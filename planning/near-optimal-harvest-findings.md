@@ -18,10 +18,12 @@ ws3 1.1.0a5, libcbm 2.10.2, HiGHS 1.15.1). Code: `src/fresh_yan/near_optimal.py`
 Each combination: 1 baseline emission-minimizing LP + 4 tolerances
 (exact, 0.1%, 1%, 5% of `|f*|`) × 2 harvest extrema = 9 solves; 270 LP solves
 total (30 baseline + 240 epsilon-constrained). All 120 scenario-tolerance rows
-recorded as `optimal`; 119 of 120 extrema used the default HiGHS configuration
-and one (`TSA 40`, hl 30, df 2.2, exact min) used the documented
-`simplex_scale_strategy=0` fallback after default scaling returned `kUnknown`.
-Trajectories retained for baseline + all extrema (5,400 period rows).
+recorded as `optimal`. Of the 240 harvest extrema (two per row), 238 used the
+default HiGHS configuration and two used the documented
+`simplex_scale_strategy=0` fallback after default scaling returned `kUnknown`:
+`TSA 40` hl 30 df 2.2 exact minimum and `TSA 24` hl 100 df 2.2 exact maximum.
+All 30 baselines used the default configuration. Trajectories retained for
+baseline + all extrema (5,400 period rows).
 
 Tolerance definition: exact uses a documented `1e-5` tCO2 numerical feasibility
 slack (HiGHS primal tolerance `1e-7`); relative tolerances use
@@ -61,7 +63,7 @@ Width as a fraction of each unit's volume-maximizing base scenario
 | 1% of `|f*|` | 0.0424 | 0.1706 | 0.1805 | 0.3068 |
 | 5% of `|f*|` | 0.1583 | 0.3658 | 0.4033 | 0.6495 |
 
-At 0.1% objective tolerance, the harvest range already spans 4.7–10.4% of
+At 0.1% objective tolerance, the harvest range already spans 0.47–10.4% of
 base-scenario volume; at 1%, 4.2–30.7%; at 5%, 15.8–65.0%. The baseline optimal
 harvest lies inside these intervals, usually near their middle or one end.
 
@@ -148,7 +150,7 @@ parameters from (ii) the flatness of carbon performance around that optimum and
   low-vs-high in 8/10 panels, so the headline "not identifiable" claim is
   strengthened for small tolerances and qualified for loose ones.
 - Mention the numerical-method detail (exact tolerance = 1e-5 tCO2 feasibility
-  slack; one of 120 extrema used no-matrix-scaling fallback) in supplementary
+  slack; two of 240 extrema used the no-matrix-scaling fallback) in supplementary
   methods/reproducibility, not main text.
 
 ## Limitations and unresolved items
