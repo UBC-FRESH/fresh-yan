@@ -1,6 +1,7 @@
 # Near-optimal harvest analysis (handoff WP A, issue #26)
 
-Status: implementation plan recorded before code changes (2026-12-15).
+Status: implementation, records, figures and findings complete (2026-12-16).
+Findings: `planning/near-optimal-harvest-findings.md`.
 
 ## Scientific question
 
@@ -140,8 +141,10 @@ New module `src/fresh_yan/near_optimal.py`:
   new baseline objective/harvest volume with the committed 25,000-cell grid summary.
 - `results/near-optimal/figures/near_optimal_intervals.pdf`: faceted interval plot
   normalized by each unit's volume-maximizing base scenario.
-- `results/near-optimal/figures/near_optimal_pareto_frontiers.pdf`: selected
-  harvest-volume vs emissions frontiers.
+- `results/near-optimal/figures/near_optimal_pareto_extrema.pdf`: selected
+  harvest-volume vs emissions-degradation extrema.
+- `results/near-optimal/figures/near_optimal_tolerance_context.pdf`: normalized
+  tolerance interpretation (initial carbon and no-harvest improvement).
 - `planning/near-optimal-harvest-findings.md`: numerical findings and interpretation.
 
 ## Verification and tests

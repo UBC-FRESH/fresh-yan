@@ -85,6 +85,12 @@ python scripts/verify_thlb_landbase.py \
   --instance <instances-root>/femic-tsa08-instance \
   --raster <external-data>/misc.thlb.tif --out-dir results/cross-tsa \
   --check-borderline
+
+# 13. Near-optimal harvest analysis (WP A; 30 reference combinations, 270 LP solves)
+fresh-yan near-optimal --workers 20 --threads-per-worker 1 \
+  --instances-root <instances-root> --out-dir results/near-optimal
+python scripts/near_optimal_figures.py --records-dir results/near-optimal \
+  --out-dir results/near-optimal/figures
 ```
 
 Design and validation (verified 2026-10-13 by an independent audit, including
@@ -143,6 +149,15 @@ agreement to <=6e-8 tCO2 on ~1e9 tCO2):
   stands and 1,400,547.40 ha (recorded 1,400,549.45 ha; difference 2.05 ha);
   >50% and the proportional interpretation are rejected; zero borderline flips
   with the exact per-polygon mask rule.
+- Near-optimal harvest (WP A; `results/near-optimal/`, provenance `bfa77a6`):
+  30 reference combinations (5 TSAs × hl 30/100 × low 0.5, committed df50
+  rounded to 0.1, high 2.2), 4 tolerances × 2 extrema = 270 optimal LP solves;
+  120 scenario-tolerance rows, 5,400 trajectory rows. Baselines reproduce the
+  committed grid to 7.2e-7 tCO2 and 1.2e-7 m3; all extrema satisfy original
+  constraints and tolerances (max epsilon violation 9.5e-7 tCO2). Width as
+  fraction of base: median 5.1%/17.1%/36.6% at 0.1%/1%/5% of |f*| (max
+  10.4%/30.7%/65.0%); exact width <=1.9e-8 of base. See
+  `planning/near-optimal-harvest-findings.md`.
 
 ## Legacy TSA 24 records
 
