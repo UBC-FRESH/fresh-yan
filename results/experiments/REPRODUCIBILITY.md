@@ -198,8 +198,9 @@ agreement to <=6e-8 tCO2 on ~1e9 tCO2):
   `results/cross-tsa/figures/five_tsa_attributes.csv`); thresholds reproduce to
   4.4e-16; base totals 0.281-1.410e9 m3. Full report including WP E compile audit
   of manuscript PR #21 at `b36f21b` is `planning/pre-submission-audit-report.md`.
-  New experiment records are not in archived v0.1.3; see
-  `RELEASE_NOTES.md` / `planning/release-candidate-v0.2.0rc1.md`.
+  New experiment records are not in archived v0.1.3; they are archived in release
+  `v0.2.0-rc1` (Zenodo DOI `10.5281/zenodo.25268482`; see `RELEASE_NOTES.md` /
+  `planning/release-candidate-v0.2.0rc1.md`).
 - Figure/record closeout (commit `289e074`, `fy_version=0.2.0rc1`): corrected
   `tsa_overlay.pdf` LCA citation (Smyth et al. 2017/2020) and transition-midpoint
   axis label (tC/tC); corrected `cross_tsa_thresholds.pdf` transition title,
@@ -231,14 +232,15 @@ landscape C). One-at-a-time structural robustness spot-checks (legacy TSA 24):
 These identifiers are distinct and recorded separately:
 
 - **Archived release version:** git tag plus Zenodo DOI. Current archive is
-  `v0.1.3` (tag `v0.1.3` = commit `618b47a`, Zenodo DOI
-  `10.5281/zenodo.23518081`); earlier tags `v0.1.0`-`v0.1.2` are listed with DOIs
-  in `RELEASE_NOTES.md`. The archive is immutable. The unreleased candidate
-  `v0.2.0-rc1` is not tagged or archived.
+  `v0.2.0-rc1` (tag `v0.2.0-rc1` = main commit `698b136`, Zenodo DOI
+  `10.5281/zenodo.25268482`), containing WP A-D (merged PRs #30-#33). The previous
+  archive `v0.1.3` (tag `v0.1.3` = commit `618b47a`, Zenodo DOI
+  `10.5281/zenodo.23518081`) and earlier `v0.1.0`-`v0.1.2` tags remain immutable
+  and are listed in `RELEASE_NOTES.md`.
 - **Package version:** `pyproject.toml` / `fresh_yan.__version__` = `0.2.0rc1`
-  for the unreleased candidate. Archived releases `v0.1.0`-`v0.1.3` used the
+  for archived release `v0.2.0-rc1`. Archived releases `v0.1.0`-`v0.1.3` used the
   historical package metadata value `0.0.1`; the records generated during
-  candidate development before this bump also carry `fy_version=0.0.1`.
+  candidate development before the `0.2.0rc1` bump also carry `fy_version=0.0.1`.
 - **Record-generating git commit:** every record CSV has `fy_commit` (short HEAD
   at generation; `+dirty` when `src/`, `scripts/`, `curves/` or `data/` were
   modified). Authoritative code identity for any record is `fy_commit`, not

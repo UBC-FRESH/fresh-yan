@@ -49,18 +49,19 @@ turns records into results.
 
 ## Status and releases
 
-- **Archived release:** `v0.1.3` (git tag `v0.1.3`, commit `618b47a`; Zenodo DOI
-  [10.5281/zenodo.23518081](https://doi.org/10.5281/zenodo.23518081)). It contains
-  the five-TSA campaign records: no-harvest validation, base scenarios,
+- **Archived release:** `v0.2.0-rc1` (git tag `v0.2.0-rc1`, main commit `698b136`,
+  package version `0.2.0rc1`; Zenodo DOI
+  [10.5281/zenodo.25268482](https://doi.org/10.5281/zenodo.25268482)). It adds the
+  near-optimal harvest analysis, corrected harvested-landscape replay and
+  diagnostics, pre-submission reproducibility/numerical audit, corrected
+  cross-TSA/no-harvest figure records, and documentation cleanup (merged PRs
+  #30-#33). See `RELEASE_NOTES.md` and `planning/release-candidate-v0.2.0rc1.md`.
+- **Previously archived release:** `v0.1.3` (git tag `v0.1.3`, commit `618b47a`;
+  Zenodo DOI [10.5281/zenodo.23518081](https://doi.org/10.5281/zenodo.23518081)).
+  It contains the five-TSA campaign records: no-harvest validation, base scenarios,
   emission-minimizing grids, cross-TSA analysis and structural robustness
   (`results/femic-tsa*/`, `results/cross-tsa/`). Archived releases `v0.1.0`-`v0.1.3`
   used the historical package metadata version `0.0.1`.
-- **Unreleased release candidate:** `v0.2.0-rc1` (package version `0.2.0rc1`; PRs
-  #30-#33 pending review/merge). It adds the near-optimal harvest analysis, the
-  corrected harvested-landscape replay and diagnostics, the pre-submission audit and
-  documentation cleanup. It is **not** tagged or archived; no new DOI has been
-  minted. Do not cite a candidate DOI. See `RELEASE_NOTES.md` and
-  `planning/release-candidate-v0.2.0rc1.md`.
 
 **Version provenance:** the archived release version is identified by its git tag
 and Zenodo DOI; the package version is in `pyproject.toml` / `__version__`; every

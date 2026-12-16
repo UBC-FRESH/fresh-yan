@@ -24,7 +24,8 @@ def test_release_and_package_versions_are_distinguished():
     assert __version__ == "0.2.0rc1"
     notes = Path("RELEASE_NOTES.md").read_text()
     assert "v0.1.3" in notes and "10.5281/zenodo.23518081" in notes
-    assert "v0.2.0-rc1" in notes and "not tagged" in notes.lower()
+    assert "v0.2.0-rc1" in notes and "10.5281/zenodo.25268482" in notes
+    assert "archived" in notes.lower() and "not tagged" not in notes.lower()
     assert "v0.1.2" in notes and "10.5281/zenodo.23358263" in notes
 
 

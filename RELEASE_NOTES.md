@@ -7,14 +7,14 @@ commit (`fy_commit`) and dependency versions (`ws3_version`, `libcbm_version`, a
 Version provenance section of `README.md` and
 `results/experiments/REPRODUCIBILITY.md`.
 
-## `v0.2.0-rc1` — release candidate (unreleased; not tagged or archived)
+## `v0.2.0-rc1` — archived (2026-12-16)
 
-Package version: `0.2.0rc1`. Status: prepared on branch
-`issue-29-release-prep`; PRs #30-#33 are ready for review and have not been merged
-into `main`. No candidate tag or Zenodo DOI has been created; the archived `v0.1.3`
-release is untouched.
+- Git tag: `v0.2.0-rc1` (main commit `698b136`; merged PRs #30-#33); package
+  version: `0.2.0rc1`.
+- Zenodo DOI: [10.5281/zenodo.25268482](https://doi.org/10.5281/zenodo.25268482).
+- Status: published and archived; the earlier `v0.1.3` archive remains untouched.
 
-Candidate contents (all verified before inclusion):
+Contents (all verified before inclusion):
 
 - **Near-optimal harvest analysis (WP A, issue #26 / PR #30):**
   `src/fresh_yan/near_optimal.py`, CLI `fresh-yan near-optimal`, 30 reference
@@ -61,7 +61,7 @@ Candidate contents (all verified before inclusion):
   (existing records retain their generation-time `fy_version=0.0.1`, with
   authoritative `fy_commit`).
 
-Verification gate: `ruff check .` clean; `pytest` passes (see final handoff);
+Verification gate: `ruff check .` clean; full `pytest` passed (44 tests);
 records carry clean provenance (`fy_commit` without `+dirty` for WP A:
 `bfa77a6`; WP B corrected replay: `4631937`, lineage-aware diagnostics:
 `7fcef65`; WP C audit code/records and figure/no-harvest closeout: `289e074`;

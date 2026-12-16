@@ -1,14 +1,15 @@
-# Release candidate `v0.2.0-rc1` (issue #29, WP D)
+# Release `v0.2.0-rc1` (issue #29, WP D)
 
-Date: 2026-12-16. Status: **prepared, unreleased, not tagged, not archived**.
-Pending review/merge of PRs #30 (WP A), #31 (WP B), #32 (WP C) and this WP D PR.
-The archived `v0.1.3` release and its Zenodo DOI (`10.5281/zenodo.23518081`) are
-untouched.
+Date: 2026-12-16. Status: **released and archived**. PRs #30 (WP A), #31 (WP B),
+#32 (WP C) and the WP D PR were merged into `main` in dependency order
+(`698b136`); release tag `v0.2.0-rc1` is published with Zenodo DOI
+[10.5281/zenodo.25268482](https://doi.org/10.5281/zenodo.25268482). The archived
+`v0.1.3` release and its Zenodo DOI (`10.5281/zenodo.23518081`) are untouched.
 
-## Candidate identity
+## Release identity
 
-- Proposed release tag: `v0.2.0-rc1` (do not mint tag/DOI until PR review/merge).
-- Candidate package version: `0.2.0rc1` (`pyproject.toml`, `fresh_yan.__version__`).
+- Release tag: `v0.2.0-rc1` (main commit `698b136`; published/archived 2026-12-16).
+- Package version: `0.2.0rc1` (`pyproject.toml`, `fresh_yan.__version__`).
 - Historical package metadata: archived `v0.1.0`-`v0.1.3` and records generated
   before this candidate carried `0.0.1`; records' authoritative generating code is
   `fy_commit`; dependency versions are recorded in each CSV and in
@@ -65,20 +66,18 @@ untouched.
   `records.py` dirty check includes `scripts/`, package version `0.2.0rc1`, tests
   for documentation/candidate state.
 
-## Release-candidate gate
+## Release gate (completed)
 
-Before minting a tag/Zenodo DOI after review:
-
-1. Merge PRs in dependency order (#30 → #31 → #32 → WP D PR) or confirm equivalent
-   main state.
-2. Re-run `ruff check .`, full `pytest`, and regenerate/recheck the new experiment
-   records from a clean checkout (WP A/B records currently carry creation-time
-   `fy_version=0.0.1`; if regenerated at `0.2.0rc1`, commit the refreshed provenance
-   explicitly and update tests/findings without altering values).
-3. Confirm manuscript integration (PR #21) and data-availability statement cite the
-   new archived release DOI only after minting; keep `v0.1.3` archived immutable.
-4. Update `planning/manuscript-handoff.md`, `results/experiments/REPRODUCIBILITY.md`
-   and README status from "candidate" to archived with tag/DOI.
+1. Merged PRs in dependency order (#30 → #31 → #32 → WP D PR); `main` tree matches
+   the verified candidate tree (`698b136`).
+2. `ruff check .` clean and full `pytest` passed (44 tests); audit records refreshed
+   at `0.2.0rc1` and all 22 claims verified; new records carry clean provenance.
+3. Manuscript PR #21 (branch head updated) cites the new archived release DOI in its
+   data-availability statement; archived `v0.1.3` remains immutable.
+4. Updated `planning/manuscript-handoff.md`,
+   `results/experiments/REPRODUCIBILITY.md` and `README.md` from candidate to
+   archived with release tag and DOI. Published GitHub release `v0.2.0-rc1`; Zenodo
+   archived record `25268482` with DOI `10.5281/zenodo.25268482`.
 
 ## Unresolved limitations carried into candidate
 

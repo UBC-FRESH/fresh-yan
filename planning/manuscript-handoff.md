@@ -21,7 +21,7 @@ Status: **OK** (record exists) · **RUNNING** (record being generated) · **TODO
 | Fig. 7 — no-harvest net emissions vs libCBM | `results/femic-tsa24/no_harvest/no_harvest_emissions.pdf` (single-panel net emissions) | same | OK |
 | Harvested-landscape replay diagnostics (WP B; corrected TSA 24 + 4 TSA base + TSA 24 low/high harvest, staged single-stand) | `results/femic-tsa24/replay/` + `results/replay-diagnostics/` | `scripts/replay_validation.py --tsa 24`; `scripts/replay_diagnostics.py` | OK (harness bug fixed; residual characterised and materiality bounded) |
 | Figs. 8 — five-unit optimization surface (3D + orthographic views) | `results/femic-tsa*/tradeoff_grid/tradeoff_grid_summary.csv` + `results/cross-tsa/figures/five_tsa_surfaces.pdf` | `scripts/tsa_campaign_figures.py` | OK |
-| Fig. 9 — flip mid-point and 10–90% bands by half-life | `results/cross-tsa/cross_tsa_thresholds.pdf` (+ `.csv`) | `scripts/cross_tsa_analysis.py` | OK |
+| Fig. 9 — transition mid-point and 10–90% bands by half-life | `results/cross-tsa/cross_tsa_thresholds.pdf` (+ `.csv`) | `scripts/cross_tsa_analysis.py` | OK |
 | Reset-residual record (curve QA; manuscript bound) | `results/cross-tsa/reset_residuals_tsa*.csv` | `scripts/reset_residuals.py` | OK |
 | Structural robustness spot-checks (limitations) | `results/femic-tsa24/robustness/robustness_results.csv` | `scripts/robustness_checks.py` (femic args) | OK |
 | Stand-level harvested-cycle check (validation text) | `results/femic-tsa24/stand_validation/stand_cycle_diffs.csv` | `scripts/stand_validation.py` (femic args) | OK |
@@ -33,7 +33,7 @@ Status: **OK** (record exists) · **RUNNING** (record being generated) · **TODO
 | Near-optimal harvest figures (WP A) | `results/near-optimal/figures/near_optimal_intervals.pdf` (+ `near_optimal_pareto_extrema.pdf`, `near_optimal_tolerance_context.pdf`) | `scripts/near_optimal_figures.py` | OK |
 | Near-optimal interpretation note (WP A) | `planning/near-optimal-harvest-findings.md` | — | OK |
 | Pre-submission audit + manuscript PR #21 compile report (WP C/E) | `results/audit/claim_checks.csv` (+ audit tables); `planning/pre-submission-audit-report.md` | `scripts/repro_audit.py`; isolated pdflatex/bibtex of PR #21 | OK (proposed manuscript corrections documented for ChatGPT workflow) |
-| Release candidate v0.2.0-rc1 documentation (WP D) | `RELEASE_NOTES.md`; `planning/release-candidate-v0.2.0rc1.md` | — | prepared, unreleased/untagged |
+| Release v0.2.0-rc1 documentation (WP D) | `RELEASE_NOTES.md`; `planning/release-candidate-v0.2.0rc1.md` | — | archived; tag `v0.2.0-rc1`; DOI `10.5281/zenodo.25268482` |
 
 The removed legacy items (bi-objective trade-off curves; unmanaged/managed split figures;
 the max-harvest comparison) are superseded and no longer referenced by the manuscript.
