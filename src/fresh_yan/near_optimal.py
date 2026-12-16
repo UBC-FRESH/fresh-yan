@@ -184,6 +184,9 @@ class HighsEpsilonLP:
         self._threads = int(threads)
         self._primal_tol = float(primal_feasibility_tolerance)
         self._eps_row: int | None = None
+        self._eps_scale = float(np.max(np.abs(self._e))) if self._n else 1.0
+        if not np.isfinite(self._eps_scale) or self._eps_scale <= 0.0:
+            self._eps_scale = 1.0
         self._current_costs: np.ndarray | None = None
 
         h = highspy.Highs()
@@ -251,14 +254,17 @@ class HighsEpsilonLP:
         return self._run()
 
     def _ensure_epsilon_row(self, rhs: float) -> None:
+        # Scale the row by max(|e|) for numerical conditioning (equivalent
+        # constraint; the recorded violation is converted back to tCO2).
         h = self._h
+        scaled_rhs = float(rhs) / self._eps_scale
         if self._eps_row is None:
             idx = np.arange(self._n, dtype=np.int32)
             self._eps_row = int(h.getNumRow())
-            h.addRow(-self._highspy.kHighsInf, float(rhs), self._n, idx,
-                     np.asarray(self._e, dtype=np.float64))
+            h.addRow(-self._highspy.kHighsInf, scaled_rhs, self._n, idx,
+                     np.asarray(self._e / self._eps_scale, dtype=np.float64))
         else:
-            h.changeRowBounds(self._eps_row, -self._highspy.kHighsInf, float(rhs))
+            h.changeRowBounds(self._eps_row, -self._highspy.kHighsInf, scaled_rhs)
 
     def solve_extremum(self, delta: float, f_star: float, extremum: str) -> HighsSolve:
         if extremum not in ("min", "max"):
@@ -311,7 +317,7 @@ class HighsEpsilonLP:
         max_orig_viol = float(np.max(orig_viol)) if len(orig_viol) else 0.0
         var_viol = np.maximum(
             np.maximum(self._var_lb - x, x - self._var_ub), 0.0)
-        eps_viol = max(0.0, float(rv[self._eps_row]) - (f_star + delta)) \
+        eps_viol = max(0.0, float(f_value) - (f_star + delta)) \
             if self._eps_row is not None else 0.0
         return {
             "max_coverage_residual": max_cov_res,
@@ -551,6 +557,7 @@ def _run_one_combination(args: dict[str, Any]) -> dict[str, Any]:
             "baseline_obj_vs_committed_diff_tco2": baseline_obj_vs_committed,
             "baseline_harvest_vs_committed_diff_m3": baseline_vol_vs_committed,
             "solver_primal_feasibility_tolerance": lp._primal_tol,
+            "solver_epsilon_row_scale": lp._eps_scale,
             "solver_threads": threads,
         }
         for extremum in ("min", "max"):

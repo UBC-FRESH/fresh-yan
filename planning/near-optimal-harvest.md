@@ -118,7 +118,11 @@ New module `src/fresh_yan/near_optimal.py`:
 4. Solve all scenarios in parallel across processes, one TSA model per worker task
    (existing project convention). Solver options mirror `ws3.opt` (`simplex`,
    `simplex_strategy=2`, explicit primal feasibility tolerance, `threads=1` per
-   process worker).
+   process worker). The single epsilon row is scaled by `max(|e_i|)` for numerical
+   conditioning; the recorded tolerance violation is converted back to tCO2. The
+   HiGHS basis is cleared before each extremum solve while the model/matrix is
+   retained: basis reuse across large objective switches produced pathological
+   degenerate pivoting (observed >15 min on TSA 24 hl=30 df=0.5 vs 1-6 s fresh).
 5. Recompute all reported quantities from the returned solution vector
    (`f = e·x`, `V = v·x`) and independently from the applied ws3 schedule
    (`track_system_emission_v2`, `track_system_stock_v2`, `compile_scenario`) for
