@@ -23,11 +23,8 @@ from __future__ import annotations
 import argparse
 import os
 
-import pandas as pd
-
 from fresh_yan.base_scenario import solve as base_solve
 from fresh_yan.cbm import plugin_c_curves, run_cbm
-from fresh_yan.curves import _single_stand_inventory
 from fresh_yan.model import (
     biomass_pools,
     build_model,
@@ -42,25 +39,7 @@ from fresh_yan.model import (
 )
 from fresh_yan.noharvest import compare_ws3_libcbm, pct_diff
 from fresh_yan.records import with_provenance
-
-
-def _event_rows(base_events: pd.DataFrame, sit_tables: dict, sched: list) -> pd.DataFrame:
-    rows = []
-    for dtk, a, area, p in sched:
-        r = _single_stand_inventory(sit_tables, dtk).iloc[0]
-        row = {c: r[c] for c in base_events.columns if c.startswith("theme")}
-        row.update({"species": r["species"], "using_age_class": "FALSE",
-                    "min_softwood_age": a, "max_softwood_age": a,
-                    "min_hardwood_age": a, "max_hardwood_age": a})
-        mid = base_events.columns[
-            base_events.columns.get_loc("MinYearsSinceDist"):
-            base_events.columns.get_loc("efficiency")]
-        for c in mid:
-            row[c] = -1
-        row.update({"efficiency": 1, "sort_type": 3, "target_type": "A", "target": area,
-                    "disturbance_type": "cc", "disturbance_year": 10 * (p - 1) + 1})
-        rows.append(row)
-    return pd.DataFrame(rows)[base_events.columns]
+from fresh_yan.replay import replay_tables
 
 
 def main(tsa: str, out_dir: str, instances_root: str) -> None:
@@ -78,11 +57,10 @@ def main(tsa: str, out_dir: str, instances_root: str) -> None:
 
     mapping = disturbance_type_mapping(fm, harvest_acode="cc")
     sit_config, sit_tables = to_cbm_sit(fm, mapping)
-    base_events = sit_tables["sit_events"]
-    tables = dict(sit_tables)
-    tables["sit_events"] = pd.concat(
-        [base_events, _event_rows(base_events, sit_tables, sched)], ignore_index=True)
-    tables["sit_transitions"] = sit_tables["sit_transitions"].iloc[0:0]
+    # replay_tables discards the schedule-derived sit_events exported by
+    # to_cbm_sit (fm already has the schedule applied) and rebuilds explicit
+    # age-bounded events at year=10*(p-1)+1 with sit_transitions emptied.
+    tables = replay_tables(sit_tables, sched, harvest_acode="cc")
     cbm_output = run_cbm(sit_config, tables, n_steps=fm.horizon * fm.period_length)
 
     os.makedirs(out_dir, exist_ok=True)
