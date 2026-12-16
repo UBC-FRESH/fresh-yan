@@ -1,3 +1,25 @@
+# 2026-12-16 — Near-optimal harvest analysis (handoff WP A, issue #26)
+
+- Added `src/fresh_yan/near_optimal.py` + CLI `fresh-yan near-optimal`:
+  epsilon-constrained min/max utilized harvest volume under exact and
+  0.1%/1%/5% `|f*|` tolerances, reusing the compiled ws3 Model I tree,
+  constraint matrix and coefficient vectors via a base `HighsLp` (fresh HiGHS
+  instance per solve; unscaled epsilon row; documented no-matrix-scaling
+  fallback). Added `scripts/near_optimal_figures.py` and
+  `tests/test_near_optimal.py` (synthetic analytical LPs + record invariants).
+- Executed 30 reference combinations across the five TSAs (5 × 2 half-lives ×
+  low/intermediate-df50/high displacement): 30 baselines + 240 extrema, all
+  optimal. Records under `results/near-optimal/` (summary 120 rows,
+  trajectories 5,400 rows, baseline reproduction 30 rows, provenance
+  `bfa77a6`, HiGHS 1.15.1); figures in `results/near-optimal/figures/`.
+- Findings (`planning/near-optimal-harvest-findings.md`): baseline reproduction
+  matches the committed grid to 7.2e-7 tCO2 / 1.2e-7 m3; exact harvest range is
+  negligible (≤1.9e-8 of base); 0.1%/1%/5% tolerances span median 5.1%/17.1%/
+  36.6% (max 10.4%/30.7%/65.0%) of base harvest volume, equivalent to
+  0.015–0.057%, 0.15–0.57% and 0.73–2.84% of initial ecosystem carbon; TSA 16
+  low-displacement zero-harvest baselines have undefined improvement-relative
+  ratios and 5% tolerances open 16–22% of base harvest.
+
 # 2026-10-20 — Evidence standard + VRI/THLB species reconciliation
 
 - Amended `AGENTS.md`: new "Evidence standard — no hand-waving, ever" section

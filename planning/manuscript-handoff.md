@@ -29,6 +29,9 @@ Status: **OK** (record exists) · **RUNNING** (record being generated) · **TODO
 | Threshold-attribute analysis (results text) | `results/cross-tsa/threshold_attributes.csv` (+ correlations) | `scripts/threshold_attributes.py` | OK |
 | DF-convention mapping (methods text) | `results/cross-tsa/df_convention_mapping.csv` | `scripts/df_convention.py` | OK |
 | Fig. 10 — uncertainty overlay (literature ranges vs thresholds) | `results/cross-tsa/figures/tsa_overlay.pdf` | `scripts/tsa_campaign_figures.py` | OK |
+| Near-optimal harvest summary (WP A; 30 parameter combinations × 4 tolerances) | `results/near-optimal/near_optimal_summary.csv` (+ `near_optimal_trajectories.csv`, `near_optimal_baseline_reproduction.csv`) | `fresh-yan near-optimal --workers 20 --out-dir results/near-optimal` | OK |
+| Near-optimal harvest figures (WP A) | `results/near-optimal/figures/near_optimal_intervals.pdf` (+ `near_optimal_pareto_extrema.pdf`, `near_optimal_tolerance_context.pdf`) | `scripts/near_optimal_figures.py` | OK |
+| Near-optimal interpretation note (WP A) | `planning/near-optimal-harvest-findings.md` | — | OK |
 
 The removed legacy items (bi-objective trade-off curves; unmanaged/managed split figures;
 the max-harvest comparison) are superseded and no longer referenced by the manuscript.
