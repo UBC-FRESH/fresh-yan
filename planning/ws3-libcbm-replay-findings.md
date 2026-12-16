@@ -1,3 +1,14 @@
+> **2026-12-16 status update (issue #27):** The unresolved aggregate residual
+> described below was caused by duplicate/offset schedule events in
+> `scripts/replay_validation.py` (the SIT export after schedule application
+> already carried the schedule in `sit_events`; explicit replay events were
+> appended on top). Fixed in `fresh_yan.replay.replay_tables`; corrected TSA 24
+> base-scenario mean absolute differences are biomass 2.20%, DOM 1.63%,
+> ecosystem 1.38% (old records 38.59%/3.09%/7.13%). The remaining residual is
+> characterised by staged diagnostics and bounded in
+> `planning/managed-landscape-validation-findings.md`. The sections below are
+> retained as the historical investigation record.
+
 # ws3 → libCBM harvested-landscape replay: conventions pinned (2026-10-13)
 
 Investigation of the "managed-stand age offset" that blocked the harvested-landscape

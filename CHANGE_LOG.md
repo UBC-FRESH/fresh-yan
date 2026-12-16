@@ -1,3 +1,33 @@
+# 2026-12-16 — Harvested-landscape replay fix + staged validation diagnostics (handoff WP B, issue #27)
+
+- Fixed `scripts/replay_validation.py`: `to_cbm_sit` called after base-schedule
+  application exported the schedule in `sit_events`; the replay then appended
+  explicit age-bounded events on top, firing duplicate/offset events in libCBM.
+  Added `src/fresh_yan/replay.py` (`replay_tables` discards exported events and
+  empties transitions; `event_rows`, `cbm_cohort_table`, `ws3_cohort_table`,
+  `ws3_stock_by_cohort`, `ws3_curve_values`) and routed replay through it.
+  Regenerated TSA 24 replay records (`results/femic-tsa24/replay/`, provenance
+  `4631937`): mean abs stock diff biomass/DOM/ecosystem
+  2.20%/1.63%/1.38% (old stale records 38.59%/3.09%/7.13%); old records remain
+  in git history/v0.1.3.
+- Added `scripts/replay_diagnostics.py` + `results/replay-diagnostics/`:
+  staged single-stand tests (no harvest, single harvest age100/reference120,
+  multiple rotations), two-dtype/cohort test, full TSA 24 base decomposition
+  (area/event ledger exact: max area diff 1.4e-9 ha, harvest area diff 5.8e-11
+  ha; cohort validation matches model inventory to 2.4e-7 tC; registered-curve
+  simplification ≤0.48%), base replays for all five TSAs, TSA 24 low/high
+  harvest-intensity tradeoff replays, and materiality table vs WP A tolerances.
+- Findings (`planning/managed-landscape-validation-findings.md`): remaining
+  residual is structural — one-year curve-registration offset (removes biomass
+  error in staged tests; TSA 24 final biomass +2.61% → +0.016% after shift),
+  cycle-vs-first-rotation DOM/slash + harvest-age mismatch (DOM 8.33% age100
+  vs 5.65% reference120; ecosystem mean abs by rotation count 1.02/1.77/4.27/
+  8.08%), plus curve simplification; TSA 24 base final ecosystem error
+  +79.56 MtCO2 (mean abs 1.38%) is 61.8× the 0.1% near-optimal tolerance and
+  1.24× the 5% tolerance, and 0.297 of the low–high displacement objective
+  effect — material must be disclosed; quantitative near-threshold claims need
+  qualification. Added `tests/test_replay.py`.
+
 # 2026-12-16 — Near-optimal harvest analysis (handoff WP A, issue #26)
 
 - Added `src/fresh_yan/near_optimal.py` + CLI `fresh-yan near-optimal`:

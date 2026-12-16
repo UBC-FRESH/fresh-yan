@@ -19,7 +19,7 @@ Status: **OK** (record exists) · **RUNNING** (record being generated) · **TODO
 | Table — no-harvest stocks vs libCBM (TSA 24) | `results/femic-tsa24/no_harvest/no_harvest_pct_diff_summary.csv` (+ cbm/ws3) | `fresh-yan no-harvest` (femic args) | OK |
 | Fig. 6 — no-harvest stocks vs libCBM | `results/femic-tsa24/no_harvest/no_harvest_carbon_stock_whole_st.pdf` | same | OK |
 | Fig. 7 — no-harvest net emissions vs libCBM | `results/femic-tsa24/no_harvest/no_harvest_emissions.pdf` (single-panel net emissions) | same | OK |
-| Max-harvest stocks/emissions vs libCBM (old Figs. 8–9, removed) | — | — | Removed from the manuscript; harvested-landscape validation scoped as future work (ws3<->libCBM managed-stand age offset open) |
+| Harvested-landscape replay diagnostics (WP B; corrected TSA 24 + 4 TSA base + TSA 24 low/high harvest, staged single-stand) | `results/femic-tsa24/replay/` + `results/replay-diagnostics/` | `scripts/replay_validation.py --tsa 24`; `scripts/replay_diagnostics.py` | OK (harness bug fixed; residual characterised and materiality bounded) |
 | Figs. 8 — five-unit optimization surface (3D + orthographic views) | `results/femic-tsa*/tradeoff_grid/tradeoff_grid_summary.csv` + `results/cross-tsa/figures/five_tsa_surfaces.pdf` | `scripts/tsa_campaign_figures.py` | OK |
 | Fig. 9 — flip mid-point and 10–90% bands by half-life | `results/cross-tsa/cross_tsa_thresholds.pdf` (+ `.csv`) | `scripts/cross_tsa_analysis.py` | OK |
 | Reset-residual record (curve QA; manuscript bound) | `results/cross-tsa/reset_residuals_tsa*.csv` | `scripts/reset_residuals.py` | OK |
@@ -49,10 +49,18 @@ implemented in the manuscript methods; the legacy `hwp.py` carries a superseded 
 
 ## Open items for the authors
 
-1. **Harvested-landscape validation.** The stand-level harvested-cycle check is
-   reported (`results/femic-tsa24/stand_validation/`); the cohort-exact landscape
-   comparison remains future work (the replay carries an unresolved residual and is
-   not yet at record quality).
+1. **Harvested-landscape validation — resolved/characterised (WP B, issue #27).**
+   The stand-level harvested-cycle check is reported
+   (`results/femic-tsa24/stand_validation/`). The cohort-exact landscape replay
+   harness bug (duplicate schedule events) is fixed, the area/event ledger closes
+   exactly, and corrected records are under `results/femic-tsa24/replay/` and
+   `results/replay-diagnostics/`. Remaining stock residual (TSA 24 mean abs
+   ecosystem 1.38%, biomass 2.20%, DOM 1.63%; final +79.6 MtCO2) is characterised
+   as a one-year curve-registration offset (biomass), cycle-vs-first-rotation
+   DOM/slash convention and harvest-age mismatch (DOM/ecosystem), plus ≤0.48%
+   curve simplification; it is material relative to the 0.1% near-optimal
+   tolerance and must be disclosed/reflected in manuscript limitations. See
+   `planning/managed-landscape-validation-findings.md`.
 2. **Uncertainty overlay figure.** Built: `results/cross-tsa/figures/tsa_overlay.pdf`
    (`scripts/tsa_campaign_figures.py`; range data: `planning/df_hl_ranges.csv` in the
    manuscript repository).

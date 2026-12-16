@@ -91,6 +91,11 @@ fresh-yan near-optimal --workers 20 --threads-per-worker 1 \
   --instances-root <instances-root> --out-dir results/near-optimal
 python scripts/near_optimal_figures.py --records-dir results/near-optimal \
   --out-dir results/near-optimal/figures
+
+# 14. Harvested-landscape replay validation + diagnostics (WP B)
+python scripts/replay_validation.py --tsa 24 --out-dir results/femic-tsa24/replay
+python scripts/replay_diagnostics.py \
+  --instances-root <instances-root> --out-dir results/replay-diagnostics --workers 4
 ```
 
 Design and validation (verified 2026-10-13 by an independent audit, including
@@ -149,6 +154,25 @@ agreement to <=6e-8 tCO2 on ~1e9 tCO2):
   stands and 1,400,547.40 ha (recorded 1,400,549.45 ha; difference 2.05 ha);
   >50% and the proportional interpretation are rejected; zero borderline flips
   with the exact per-polygon mask rule.
+- Harvested-landscape replay (WP B, issue #27; corrected replay records
+  provenance `4631937`; lineage-aware diagnostics records provenance `7fcef65`):
+  `scripts/replay_validation.py` previously appended explicit
+  replay events on top of schedule-derived `sit_events` from `to_cbm_sit` after
+  applying the base schedule, producing duplicate/offset events. Fixed via
+  `fresh_yan.replay.replay_tables`; corrected TSA 24 base replay has exact
+  area/event ledger (max total area diff 1.4e-9 ha; harvest area diff 5.8e-11
+  ha) and period-mean absolute stock differences biomass 2.20%, DOM 1.63%,
+  ecosystem 1.38% (old records 38.59%/3.09%/7.13%). Staged diagnostics
+  (`results/replay-diagnostics/`) identify a one-year curve-registration offset
+  (removed biomass error exactly in single-stand staged tests; shift -1 leaves
+  TSA 24 final biomass +0.016%), cycle-vs-first-rotation DOM/slash and
+  harvest-age residual (reference 120 vs age 100: DOM 5.65% vs 8.33%), ≤0.48%
+  registered-curve simplification, and rotation-accumulation (ecosystem mean
+  abs by lineage-aware rotation count 0/1/2/3 = 2.27/2.04/4.27/8.08%). Base-scenario
+  ecosystem mean abs 1.18–2.71% across the five TSAs; final TSA 24 residual
+  +79.56 MtCO2 is 61.8x the 0.1% near-optimal tolerance and 1.24x the 5%
+  tolerance; materiality is recorded in `replay_materiality.csv` and discussed
+  in `planning/managed-landscape-validation-findings.md`.
 - Near-optimal harvest (WP A; `results/near-optimal/`, provenance `bfa77a6`):
   30 reference combinations (5 TSAs × hl 30/100 × low 0.5, committed df50
   rounded to 0.1, high 2.2), 4 tolerances × 2 extrema = 270 optimal LP solves;
