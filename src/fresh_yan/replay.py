@@ -77,6 +77,101 @@ def replay_tables(
     return tables
 
 
+def add_rotation_counts(
+    cbm_full: pd.DataFrame, area_tol: float = 1e-6
+) -> pd.DataFrame:
+    """Add ``is_event``, ``parent_identifier`` and lineage-aware ``rotation_count``.
+
+    libCBM splits an identifier when a harvest event removes only part of a stand:
+    the existing identifier keeps the harvested portion (age/tsl reset to 1) and a
+    new identifier carries the unharvested remainder with its old age plus one.
+    The new identifier must inherit the parent's harvest count from *before* the
+    split event (the remainder was not harvested at that event).  A naive
+    ``groupby('identifier').cumsum()`` resets the count to zero on split
+    identifiers and falsely inflates the never-harvested population.
+    """
+    theme_cols = [c for c in cbm_full.columns if c.startswith("theme")]
+    df = cbm_full.sort_values(["timestep", "identifier"]).reset_index(drop=True).copy()
+    prev_tsl = df.groupby("identifier")["time_since_last_disturbance"].shift(1)
+    prev_t = df.groupby("identifier")["timestep"].shift(1)
+    is_existing = prev_t == df["timestep"] - 1
+    df["is_event"] = (
+        (df["timestep"] > 0)
+        & (df["time_since_last_disturbance"] == 1)
+        & is_existing
+        & ~((df["timestep"] == 1) & (prev_tsl == 0))
+    )
+    by_t = {int(t): g.set_index("identifier")
+            for t, g in df.groupby("timestep", sort=True)}
+    counts: dict[int, int] = {}
+    rot_lookup: dict[tuple[int, int], int] = {}
+    parent_lookup: dict[tuple[int, int], int | None] = {}
+    for t in sorted(by_t):
+        curr = by_t[t]
+        if t == 0:
+            for ident in curr.index:
+                counts[int(ident)] = 0
+                rot_lookup[(t, int(ident))] = 0
+                parent_lookup[(t, int(ident))] = None
+            continue
+        prev = by_t[t - 1]
+        prev_counts = {int(ident): counts[int(ident)] for ident in prev.index}
+        for ident in prev.index:
+            ident = int(ident)
+            if ident in curr.index:
+                event = bool(curr.loc[ident, "is_event"])
+                counts[ident] = prev_counts[ident] + (1 if event else 0)
+        new_ids = [int(ident) for ident in curr.index if ident not in prev.index]
+        if new_ids:
+            residual = {
+                int(pid): float(prev.loc[pid, "area"] - curr.loc[pid, "area"])
+                for pid in prev.index if pid in curr.index
+            }
+            for nid in sorted(new_ids,
+                              key=lambda i: (-float(curr.loc[i, "area"]), i)):
+                nr = curr.loc[nid]
+                n_area = float(nr["area"])
+                cands = []
+                for pid in prev.index:
+                    if pid not in curr.index:
+                        continue
+                    pr = prev.loc[pid]
+                    cr = curr.loc[pid]
+                    if any(str(pr[tc]) != str(nr[tc]) for tc in theme_cols):
+                        continue
+                    if float(pr["age"]) != float(nr["age"]) - 1:
+                        continue
+                    if (float(pr["time_since_last_disturbance"]) !=
+                            float(nr["time_since_last_disturbance"]) - 1):
+                        continue
+                    if str(pr["last_disturbance_type"]) != str(
+                            nr["last_disturbance_type"]):
+                        continue
+                    if not bool(cr["is_event"]):
+                        continue
+                    if residual[int(pid)] + area_tol < n_area:
+                        continue
+                    cands.append(int(pid))
+                if not cands:
+                    raise ValueError(
+                        f"no split parent found for new identifier {nid} at t={t}")
+                pid = min(cands,
+                          key=lambda p: (abs(residual[p] - n_area), p))
+                residual[pid] -= n_area
+                counts[nid] = prev_counts[pid]
+                parent_lookup[(t, nid)] = pid
+        for ident in curr.index:
+            ident = int(ident)
+            rot_lookup[(t, ident)] = counts[ident]
+            if (t, ident) not in parent_lookup:
+                parent_lookup[(t, ident)] = None
+    keys = list(zip(df["timestep"].astype(int), df["identifier"].astype(int),
+                    strict=False))
+    df["rotation_count"] = [rot_lookup[k] for k in keys]
+    df["parent_identifier"] = [parent_lookup.get(k) for k in keys]
+    return df
+
+
 def cbm_cohort_table(out) -> pd.DataFrame:
     """Merge libCBM pools, classifiers, area and state into one cohort table."""
     pools = out.pools.to_pandas()

@@ -37,6 +37,7 @@ from fresh_yan.model import (
 )
 from fresh_yan.records import with_provenance
 from fresh_yan.replay import (
+    add_rotation_counts,
     cbm_cohort_table,
     event_rows,
     replay_tables,
@@ -210,18 +211,9 @@ def _detailed_replay(fm, sit_config, sit_tables, cp, tsa: str,
     cbm_full = cbm_cohort_table(out)
     cbm_full["dtk"] = (cbm_full[["theme0", "theme1", "theme2", "theme3", "theme4"]]
                        .astype(str).agg(" ".join, axis=1))
-    # Detect actual disturbance events from the state time-since-disturbance
-    # series: a reset to 1 for a pre-existing identifier at t>0, excluding the
-    # initial age-0 cohort's tsl 0 -> 1 transition at t=1.  Splits created by
-    # libCBM at event time are new identifiers with tsl == old age (not events).
-    cbm_full = cbm_full.sort_values(["identifier", "timestep"]).reset_index(drop=True)
-    cbm_full["tsl_prev"] = cbm_full.groupby("identifier")[
-        "time_since_last_disturbance"].shift(1)
-    cbm_full["is_event"] = (
-        (cbm_full["time_since_last_disturbance"] == 1) &
-        (cbm_full["timestep"] > 0) &
-        ~((cbm_full["timestep"] == 1) & (cbm_full["tsl_prev"] == 0)))
-    cbm_full["rotation_count"] = cbm_full.groupby("identifier")["is_event"].cumsum()
+    # Detect disturbance events and carry harvest counts through libCBM split
+    # lineage: a split remainder inherits its parent's pre-event count.
+    cbm_full = add_rotation_counts(cbm_full)
     cbm = cbm_full[cbm_full["timestep"] % 10 == 0].copy()
     cbm["period"] = cbm["timestep"] // 10
     ws3_cohorts = ws3_cohort_table(fm)
@@ -325,7 +317,12 @@ def _detailed_replay(fm, sit_config, sit_tables, cp, tsa: str,
         area=("area", "sum"), **{m: (m, "sum") for m in METRICS})
     cm = wc.merge(cc, left_on=["period", "dtk", "end_age"],
                   right_on=["period", "dtk", "age"], how="outer",
-                  suffixes=("_ws3", "_cbm")).fillna(0.0)
+                  suffixes=("_ws3", "_cbm"))
+    cm["age"] = cm["end_age"].combine_first(cm["age"])
+    fill_cols = ["area_ws3", "area_cbm"] + [
+        f"{metric}_{side}" for metric in METRICS for side in ("ws3", "cbm")
+    ]
+    cm[fill_cols] = cm[fill_cols].fillna(0.0)
     cohort_rows = []
     for r in cm.itertuples(index=False):
         age = r.end_age if not pd.isna(r.end_age) else r.age
