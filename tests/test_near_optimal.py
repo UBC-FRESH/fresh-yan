@@ -162,6 +162,9 @@ def test_near_optimal_records_shape_and_provenance(near_opt_records) -> None:
         "exact", "rel_0.1pct", "rel_1pct", "rel_5pct"}
     assert summary["tsa"].nunique() == 5
     assert summary["half_life"].isin([30, 100]).all()
+    assert summary["displacement_role"].notna().all()
+    assert set(summary["displacement_role"]) == {"low", "intermediate", "high"}
+    assert summary["df50_raw"].notna().all()
     assert len(reproduction) == 30
     for frame in (summary, trajectories, reproduction):
         for col in ("fy_commit", "fy_version", "ws3_version", "libcbm_version"):

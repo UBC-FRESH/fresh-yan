@@ -463,7 +463,7 @@ def _run_one_combination(args: dict[str, Any]) -> dict[str, Any]:
     harvest_acode = args.get("harvest_acode", "cc")
     section_units = args.get("section_units", "periods")
     base_root = args.get("base_root", DEFAULT_BASE_ROOT)
-    thresholds = args.get("threshold_row", {})
+    thresholds = args
 
     fm = build_model(model_name=tsa, model_path=model_path,
                      section_units=section_units)
