@@ -1,0 +1,7 @@
+check,value,status,fy_commit,fy_version,ws3_version,libcbm_version,tsa
+near_opt_all_optimal,120/120/120,verified,ed28831,0.0.1,1.1.0a5,2.10.2,multiple
+near_opt_baseline_reproduction_max_diff,7.15e-07 tCO2; 1.19e-07 m3,verified,ed28831,0.0.1,1.1.0a5,2.10.2,multiple
+near_opt_exact_width_max_frac,1.94e-08,verified,ed28831,0.0.1,1.1.0a5,2.10.2,multiple
+replay_area_ledger_max_diffs,total=1.40e-09 ha; harvest=5.82e-11 ha,verified,ed28831,0.0.1,1.1.0a5,2.10.2,multiple
+replay_tsa24_base_eco_mean_abs_pct,1.381%; final 79.56 MtCO2,verified,ed28831,0.0.1,1.1.0a5,2.10.2,multiple
+replay_materiality_rows,7 rows,verified,ed28831,0.0.1,1.1.0a5,2.10.2,multiple
