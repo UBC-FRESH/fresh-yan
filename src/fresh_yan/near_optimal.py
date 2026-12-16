@@ -142,6 +142,7 @@ class HighsSolve:
     objective_min: float | None
     solve_time_s: float
     row_value: np.ndarray | None
+    solver_config: str = "default"
 
 
 class HighsEpsilonLP:
@@ -269,13 +270,22 @@ class HighsEpsilonLP:
         costs: np.ndarray,
         epsilon_rhs: float | None,
     ) -> HighsSolve:
-        result = self._solve_once(costs, epsilon_rhs)
-        if result.status != "optimal":
-            retry = self._solve_once(costs, epsilon_rhs,
-                                     {"presolve": "off", "simplex_strategy": 1})
-            if retry.status == "optimal":
-                return retry
-        return result
+        attempts: list[tuple[str, dict[str, Any] | None]] = [
+            ("default", None),
+            ("no_matrix_scaling", {"simplex_scale_strategy": 0}),
+            ("presolve_off_serial", {"presolve": "off", "simplex_strategy": 1}),
+            ("no_scaling_presolve_off",
+             {"simplex_scale_strategy": 0, "presolve": "off"}),
+        ]
+        last: HighsSolve | None = None
+        for name, overrides in attempts:
+            result = self._solve_once(costs, epsilon_rhs, overrides)
+            result.solver_config = name
+            if result.status == "optimal":
+                return result
+            last = result
+        assert last is not None
+        return last
 
     def solve_baseline(self) -> HighsSolve:
         return self._solve_with_fallback(self._e, None)
@@ -553,6 +563,7 @@ def _run_one_combination(args: dict[str, Any]) -> dict[str, Any]:
                                        if improvement_flag == "ok" else np.nan),
             "improvement_ratio_flag": improvement_flag,
             "baseline_solver_status": baseline.status,
+            "baseline_solver_config": baseline.solver_config,
             "baseline_solve_time_s": baseline.solve_time_s,
             "baseline_max_coverage_residual": base_res["max_coverage_residual"],
             "baseline_max_original_constraint_violation":
@@ -570,6 +581,7 @@ def _run_one_combination(args: dict[str, Any]) -> dict[str, Any]:
             res = lp.solve_extremum(delta, f_star, extremum)
             prefix = f"{extremum}_"
             row[f"{prefix}solver_status"] = res.status
+            row[f"{prefix}solver_config"] = res.solver_config
             row[f"{prefix}solve_time_s"] = res.solve_time_s
             if res.status == "optimal" and res.x is not None:
                 x = res.x
