@@ -186,7 +186,7 @@ agreement to <=6e-8 tCO2 on ~1e9 tCO2):
   10.4%/30.7%/65.0%); exact width <=1.9e-8 of base. See
   `planning/near-optimal-harvest-findings.md`.
 
-- Pre-submission audit (WP C, issue #28; records provenance `8979128`,
+- Pre-submission audit (WP C, issue #28; records provenance `289e074`,
   `fy_version=0.2.0rc1`): 22/22 handoff claims verified in
   `results/audit/claim_checks.csv`, with each status derived from its measured
   value and explicit acceptance criterion; environment pins match (`ws3`
@@ -200,6 +200,13 @@ agreement to <=6e-8 tCO2 on ~1e9 tCO2):
   of manuscript PR #21 at `b36f21b` is `planning/pre-submission-audit-report.md`.
   New experiment records are not in archived v0.1.3; see
   `RELEASE_NOTES.md` / `planning/release-candidate-v0.2.0rc1.md`.
+- Figure/record closeout (commit `289e074`, `fy_version=0.2.0rc1`): corrected
+  `tsa_overlay.pdf` LCA citation (Smyth et al. 2017/2020) and transition-midpoint
+  axis label (tC/tC); corrected `cross_tsa_thresholds.pdf` transition title,
+  transition-midpoint ylabel (tC/tC) and TSA labels; changed the no-harvest
+  emissions ylabel in all five units to annual net flux (tC yr^-1). Regenerated
+  cross-TSA tables and five-TSA no-harvest records/figures with identical numeric
+  values (verified unchanged) and refreshed provenance.
 
 ## Legacy TSA 24 records
 
@@ -237,7 +244,7 @@ These identifiers are distinct and recorded separately:
   modified). Authoritative code identity for any record is `fy_commit`, not
   `fy_version`. New records: near-optimal `bfa77a6`; corrected replay
   `4631937`; lineage-aware replay diagnostics `7fcef65`; audit code/records
-  `8979128`.
+  and closeout figure/no-harvest records `289e074`.
 - **Dependency versions:** each record carries `ws3_version` and
   `libcbm_version` (all records `1.1.0a5` / `2.10.2`); where applicable `solver`
   (`highs`) and `highs_version` (`1.15.1` in near-optimal records) are included.

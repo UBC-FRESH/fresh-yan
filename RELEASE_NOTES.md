@@ -45,7 +45,13 @@ Candidate contents (all verified before inclusion):
   record provenance, base denominators, threshold interpolation, curve bounds,
   no-harvest/zero-harvest/robustness/evidence checks, and artifact hashes; report
   includes isolated compilation audit of manuscript PR #21 with proposed
-  figure/text corrections.
+  figure/text corrections. Clean audit code/records provenance `289e074`
+  (`fy_version=0.2.0rc1`).
+- **Figure/record closeout:** corrected overlay legend citation (Smyth et al.
+  2017/2020), transition-midpoint terminology and tC/tC units, TSA labels, and
+  annual no-harvest flux units (tC yr^-1) across all five units; regenerated
+  cross-TSA tables, overlay/threshold figures and no-harvest records without
+  numeric changes (`fy_commit=289e074`).
 - **Repository cleanup and release preparation (WP D, issue #29):**
   README author order synchronized to the manuscript (Paradis first, Coupland
   second); release/package/commit/dependency version distinctions documented;
@@ -58,8 +64,9 @@ Candidate contents (all verified before inclusion):
 Verification gate: `ruff check .` clean; `pytest` passes (see final handoff);
 records carry clean provenance (`fy_commit` without `+dirty` for WP A:
 `bfa77a6`; WP B corrected replay: `4631937`, lineage-aware diagnostics:
-`7fcef65`; WP C audit code/records: `8979128`; WP D changes are
-documentation/versioning and do not regenerate scientific records).
+`7fcef65`; WP C audit code/records and figure/no-harvest closeout: `289e074`;
+WP D changes are documentation/versioning and do not regenerate scientific
+records).
 
 ## `v0.1.3` — archived (2026-10-20)
 

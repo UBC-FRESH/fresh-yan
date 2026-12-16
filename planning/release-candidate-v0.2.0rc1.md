@@ -51,7 +51,14 @@ untouched.
   compile of manuscript PR #21 at `b36f21b` and proposed corrections (critical
   stale `hs_mh.pdf`, figure labels/units, overfull boxes, CJFR formatting/blinding
   gaps, p-value caveat, version/provenance notes). Clean audit code/records
-  provenance `8979128` (`fy_version=0.2.0rc1`).
+  provenance `289e074` (`fy_version=0.2.0rc1`).
+- **Figure/record closeout:**
+  corrected `tsa_overlay.pdf` legend citation (Smyth et al. 2017/2020) and
+  transition-midpoint axis label (tC/tC); corrected `cross_tsa_thresholds.pdf`
+  transition title/ylabel and TSA labels; changed no-harvest emissions ylabels in
+  all five units to annual net flux (tC yr^-1). Regenerated cross-TSA tables and
+  five-TSA no-harvest records/figures with identical numeric values and refreshed
+  provenance (`fy_commit=289e074`).
 - **WP D — repository cleanup/release preparation (issue #29)**:
   README author order (Paradis, Coupland, Ghasemi, Ghotb, Yan), release/package/
   commit/dependency distinction, accurate supplementary/docs/ROADMAP/RELEASE_NOTES,
