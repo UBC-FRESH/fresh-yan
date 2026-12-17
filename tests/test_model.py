@@ -9,6 +9,7 @@ def test_femic_period_unit_sections_and_cc_action() -> None:
     """Femic ``export ws3-sections`` contract: period-unit ages and the ``cc`` action."""
     fm = model.build_model(model_name="tsa99", model_path="tests/fixtures/cc_period_units",
                            section_units="periods")
+    assert fm.base_year == 2025
     key = ("99", "managed", "9901000", "test_sp", "9921000")
     assert key in fm.dtypes
     assert "cc" in fm.actions
@@ -18,6 +19,18 @@ def test_femic_period_unit_sections_and_cc_action() -> None:
     mapping = model.disturbance_type_mapping(fm, harvest_acode="cc")
     assert mapping[0]["user_dist_type"] == "cc"
     assert fm.dt(key).last_pass_disturbance == "cc"
+
+
+def test_femic_base_year_override_preserves_initial_ages() -> None:
+    kwargs = dict(model_name="tsa99", model_path="tests/fixtures/cc_period_units",
+                  section_units="periods")
+    current = model.build_model(**kwargs)
+    historical = model.build_model(**kwargs, base_year=2020)
+    assert current.base_year == 2025
+    assert historical.base_year == 2020
+    assert set(current.dtypes) == set(historical.dtypes)
+    for key in current.dtypes:
+        assert current.dt(key)._areas[0] == historical.dt(key)._areas[0]
 
 
 def test_model_paths_and_curves_dir_resolution() -> None:
@@ -33,6 +46,7 @@ def test_model_paths_and_curves_dir_resolution() -> None:
 
 def test_build_model_and_to_cbm_sit() -> None:
     fm = model.build_model(model_name="tsa24", model_path="data/woodstock_model_files_test")
+    assert fm.base_year == 2020
     mapping = model.disturbance_type_mapping(fm)
     _sit_config, sit_tables = model.to_cbm_sit(fm, mapping)
     assert set(sit_tables) >= {

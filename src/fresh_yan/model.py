@@ -10,7 +10,8 @@ import pandas as pd
 import ws3.forest
 
 # --- Model parameters ---
-BASE_YEAR = 2020
+BASE_YEAR = 2020  # legacy TSA 24 inventory
+FEMIC_BASE_YEAR = 2025  # VRI vintage of the five FEMIC instances
 HORIZON = 20
 PERIOD_LENGTH = 10
 MAX_AGE = 1000
@@ -184,7 +185,7 @@ sum_fluxes = ["total_emission", "gross_growth", "net_emission"]
 def build_model(
     model_name: str = MODEL_NAME,
     model_path: str = MODEL_PATH,
-    base_year: int = BASE_YEAR,
+    base_year: int | None = None,
     horizon: int = HORIZON,
     period_length: int = PERIOD_LENGTH,
     max_age: int = MAX_AGE,
@@ -197,11 +198,15 @@ def build_model(
     time-unit contract of the section files: ``"years"`` for the legacy TSA 24 files
     (ages 5..475 in years), or ``"periods"`` for femic ``export ws3-sections`` exports
     (``.are`` ages and ``.act`` timing are period indices; ws3 multiplies them by the
-    period length on import).
+    period length on import). When no base year is specified, use the 2025
+    VRI vintage for the FEMIC instances and the historical 2020 base year
+    for the legacy model. An explicit base_year always takes precedence.
     """
     if section_units not in ("years", "periods"):
         raise ValueError(f"section_units must be 'years' or 'periods', got '{section_units}'")
     convert = period_length if section_units == "periods" else None
+    if base_year is None:
+        base_year = FEMIC_BASE_YEAR if section_units == "periods" else BASE_YEAR
     fm = ws3.forest.ForestModel(model_name=model_name,
                                 model_path=model_path,
                                 base_year=base_year,
