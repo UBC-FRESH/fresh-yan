@@ -107,14 +107,16 @@ agreement to <=6e-8 tCO2 on ~1e9 tCO2):
 
 - 5,000 unique (half-life, displacement) cells per unit; no NaNs; no cell harvest
   exceeds its unit's base scenario; 5% even-flow holds in every cell.
-- Flip characterization at a 100-year half-life (df50): 0.95 / 1.56 / 1.61 / 1.35 /
+- Harvest-response midpoint characterization at a 100-year half-life (df50): 0.95 / 1.56 / 1.61 / 1.35 /
   1.54 tC/tC for TSA 08/16/24/40/41; grid maxima 0.57-0.78 of base; TSA 16 has 1,446
-  zero-harvest cells (displacement <= ~0.5).
+  zero-harvest cells, including some at displacement factors up to 1.1 tC/tC.
 - No-harvest validation (ws3 curves vs direct libCBM): period-mean absolute stock
   differences of 0.4-3.1% (ecosystem), 0.2-0.5% (biomass), 0.6-5.4% (DOM) with the
   end-of-period pairing (libCBM sampled at timestep 10p to match the ws3 period-p
-  inventories); net-emission flux residuals are 1.4-4.5 x 10^4 tC/period in
-  absolute terms (0.01-0.02% of initial ecosystem carbon), with no sign flips.
+  inventories); mean absolute differences in annual net flux sampled at ten-year intervals are
+  1.37 x 10^4 to 1.43 x 10^5 tC yr^-1 across TSAs. TSAs 08 and 41 become
+  net sources at some later sample times, with slight differences in timing
+  between methods.
 - Base scenarios: TSA 24 harvests 326,188-360,523 ha/period and 6.73-7.44 x 10^7
   m3/period (1.41 x 10^9 m3 total); growing stock 3.65 -> 1.95 x 10^8 m3. The five
   units total 0.28-1.41 x 10^9 m3. The units table's period-0 inventory carbon is
@@ -127,7 +129,7 @@ agreement to <=6e-8 tCO2 on ~1e9 tCO2):
   (`tests/test_accounting.py`).
 - Reset residuals of the generated curves: see `results/cross-tsa/reset_residuals_tsa*.csv`
   (documented cycle metric and the direct cut residual per development type, with the
-  base-scenario harvested area for the net phantom-carbon bound).
+  base-scenario harvested area for the area-weighted first- versus repeated-rotation stock difference).
 - Structural robustness (femic TSA 24, 18 solves; hl=100, df=0.5/1.0/2.0):
   low-displacement suppression persists in every variant (2.9-10.3x less volume at
   df=0.5 than at df=2.0); across-variant volume range 3.6-14x at a given cell; net
@@ -138,13 +140,14 @@ agreement to <=6e-8 tCO2 on ~1e9 tCO2):
   live biomass and within a few percent in DOM/ecosystem, converging over rotations
   (first: mean abs 3.7%/4.9%, worst 10.6%/12.2%; third: 1.4%/1.8%, worst 3.2%/3.6%).
 - Evidence-to-decision summary: the optimal harvest share of the volume-maximizing
-  base across published displacement-factor ranges spans 1-76% (TSA 24, Leskinen
-  95% range) and 3-7% vs 36-71% for the Smyth et al. 2017 general vs building-only
+  base across the tested grid spans 1.3–75.8% (TSA 24, 0–2.4 tC/tC;
+  half-lives 1–200 years) and 3-7% vs 36-71% for the Smyth et al. 2017 general vs building-only
   cases.
-- Threshold attributes (cross-unit): the flip mid-point ranks exactly with the
-  young-stand share (Spearman rho = 1.0 at hl=100, p<0.01; 0.9 for the median
-  threshold across half-lives), from 7% under 50 yr (TSA 08, lowest threshold) to
-  41% (TSA 24, highest); unit size, carbon and carbon density do not order it.
+- Threshold attributes (cross-unit): the harvest-response midpoint at hl=100 ranks with
+  the young-stand share (Spearman rho = 1.0; 0.9 for the median midpoint over
+  half-lives 50–200 years), from 7.3% under 50 yr (TSA 08) to 40.8% (TSA 24).
+  Carbon density is negatively associated with the midpoint (rho = -0.8).
+  These are descriptive correlations across five landscapes, not causal tests.
 - Displacement-factor convention mapping: one unit of df provides 0.425 effective
   credit per tC of harvested merchantable carbon (0.85 utilization x 50/50 split);
   hl=100 mid-points map to 0.40-0.68 tC/tC on that basis.
@@ -174,7 +177,9 @@ agreement to <=6e-8 tCO2 on ~1e9 tCO2):
   abs by lineage-aware rotation count 0/1/2/3 = 2.27/2.04/4.27/8.08%). Base-scenario
   ecosystem mean abs 1.18–2.71% across the five TSAs; final TSA 24 residual
   +79.56 MtCO2 is 61.8x the 0.1% near-optimal tolerance and 1.24x the 5%
-  tolerance; materiality is recorded in `replay_materiality.csv` and discussed
+  tolerance. These are scale comparisons of terminal ecosystem stocks, not
+  bounds on net-emissions objective error; no reoptimization with corrected
+  curves was performed. The comparisons are recorded in `replay_materiality.csv` and discussed
   in `planning/managed-landscape-validation-findings.md`.
 - Near-optimal harvest (WP A; `results/near-optimal/`, provenance `bfa77a6`):
   30 reference combinations (5 TSAs × hl 30/100 × low 0.5, committed df50
