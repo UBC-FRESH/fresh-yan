@@ -1,3 +1,14 @@
+# 2026-12-24 — CJFR manuscript documentation synchronization (issue #34)
+
+- Aligned the manuscript citation, computational interpretation, figure/table
+  record map and reproducibility summary with the submission candidate.
+- Clarified harvest constraints, utilization, sampled annual flux units,
+  descriptive correlations and the distinction between ecosystem stock
+  discrepancies and error in the net-emissions objective.
+- Added pointers to the manuscript repository for the final presentation
+  figure sources and provenance. No model code, numerical records, release
+  tags or Zenodo archives were changed.
+
 # 2026-12-16 — Repository cleanup + release candidate v0.2.0-rc1 (handoff WP D, issue #29)
 
 - Synchronized `README.md` author order to the manuscript (Paradis, Coupland,
